@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Soup Census</title>
-<meta name="soup-census-version" content="2026-12-16.4">
+<meta name="soup-census-version" content="2026-12-16.5">
 <meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -730,8 +730,9 @@ function drawDone(){
   const{L,I}=ratingItems(),more=L.length+Math.max(0,Math.min(I.length,INT_MAX)),E=eatenIds().length;
   $('#v-survey').innerHTML=`<div class="card narrow"><h2>You’re in the census</h2><p>Thanks. You've told us about ${Object.keys(S.me.scr).length} soups, rated ${rated()}, and finished ${S.me.bw.length} best-and-worst set${S.me.bw.length===1?'':'s'}. Every extra answer sharpens the results, especially for less common soups.</p>
   ${wantIds().length?`<h3 style="font-size:26px;margin:22px 0 4px">Soups you said you'd like to try</h3><div class="rgrid" style="margin-top:10px">${wantIds().slice(0,6).map(id=>recipeCard(soupById(id))).join('')}</div><p class="small mute">More in the <a href="#recipes">recipe box</a>.</p>`:`<p>Want to cook one? The <a href="#recipes">recipe box</a> has recipe searches for every soup, starting with Serious Eats and NYT Cooking.</p>`}
-  <p>Curious how your friends compare? <a href="#potluck">Start a potluck</a> and send them the link.</p>
+  <p>Curious how your friends compare? <a href="#potluck">Start a potluck</a> and send them the link.${S.backend==='supabase'?' Something confusing or missing? <button class="lnk" id="fbdone" style="padding:0;color:var(--red)">Send feedback</button>.':''}</p>
   <div class="btns"><a class="btn" href="#results">See the results</a>${L.length?'<button class="btn ghost" id="more">Rate 20 more</button>':''}${E>=4?'<button class="btn ghost" id="morebw">Compare more soups</button>':''}</div></div>`;
+  const fd=$('#fbdone');if(fd)fd.onclick=askFeedback;
   const m=$('#more');if(m)m.onclick=()=>{S.me.rs=rated();S.me.rsP=S.me.pn;S.me.ri=0;S.extra='rate';saveMe();renderSurvey()};
   const b=$('#morebw');if(b)b.onclick=()=>{S.extra='bw';S.bwQ=[];renderSurvey()};
 }
@@ -901,7 +902,7 @@ function renderResults(){
   <p class="cap" id="cap"></p>
   <div class="cols"><div><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="rows"></div><p class="cap" id="few"></p></div>
   <div><h3>Response tracker</h3><div id="trk"></div><h3 style="margin-top:20px">Data quality</h3><div id="dq"></div></div></div>
-  ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p></div>`:''}`;
+  ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p>${S.backend==='supabase'&&S.owner?'<h3 style="margin-top:24px">Feedback inbox</h3><div id="inbox"></div>':''}</div>`:''}`;
   for(const b of el.querySelectorAll('[data-pot]'))b.onclick=()=>{S.potSel=b.dataset.pot||null;renderResults()};
   for(const b of el.querySelectorAll('[data-p]'))b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.p);R.preset=p.k;R.x=p.x;R.y=p.y;R.lb=p.y;renderResults()};
   $('#sx').onchange=e=>{R.x=e.target.value;R.preset=null;renderResults()};
@@ -915,6 +916,7 @@ function renderResults(){
   drawRows(C);drawTracker(C);drawDQ(C);
   const c1=$('#csv1');if(c1){c1.onclick=()=>copy(csvResp());$('#csv2').onclick=()=>copy(csvBW())}
   const rs=$('#reset');if(rs)rs.onclick=askReset;
+  if($('#inbox'))loadInbox();
   const svg=$('#chart');if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(()=>drawChart(C,pr));S.ro.observe(svg);
 }
 function drawChart(C,pr){
@@ -1010,7 +1012,7 @@ function csvBW(){const id=rids(),n=x=>csvq(soupById(x)?.n||x),L=['respondent,sou
 /* ---------- reset (organizer) ---------- */
 function askReset(){
   const dlg=$('#confirm'),local=S.mode==='local';
-  dlg.innerHTML=`<div class="dt"><h2>Reset all data?</h2><p>${local?'This clears your answers and suggestions in this browser.':'This permanently deletes every response, every suggested soup and every approve or hide decision, for everyone. Anyone in the middle of the survey starts over. It can’t be undone.'}</p><label style="display:grid;gap:6px;font-weight:600">Type RESET to confirm<input type="text" id="rsin" autocomplete="off"></label><div class="btns"><button class="btn" id="rsgo" disabled>Delete everything</button><button class="btn ghost" id="rsno">Cancel</button></div><p class="cap" id="rsmsg" role="status"></p></div>`;
+  dlg.innerHTML=`<div class="dt"><h2>Reset all data?</h2><p>${local?'This clears your answers and suggestions in this browser.':'This permanently deletes every response, every suggested soup, every approve or hide decision and all feedback, for everyone. Anyone in the middle of the survey starts over. It can’t be undone.'}</p><label style="display:grid;gap:6px;font-weight:600">Type RESET to confirm<input type="text" id="rsin" autocomplete="off"></label><div class="btns"><button class="btn" id="rsgo" disabled>Delete everything</button><button class="btn ghost" id="rsno">Cancel</button></div><p class="cap" id="rsmsg" role="status"></p></div>`;
   $('#rsin').oninput=e=>{$('#rsgo').disabled=e.target.value.trim()!=='RESET'};
   $('#rsno').onclick=()=>dlg.close();
   $('#rsgo').onclick=async()=>{$('#rsgo').disabled=true;await doReset(t=>{$('#rsmsg').textContent=t});dlg.close()};
@@ -1223,8 +1225,9 @@ async function adminCheck(p){try{const{data,error}=await S.sb.rpc('admin_check',
 function setAdmin(p){ADMIN.pass=p;ADMIN.ok=true;S.owner=true;try{sessionStorage.setItem('soupcensus-admin',p)}catch(e){}}
 function drawFooter(){
   const f=$('#foot');if(!f)return;f.classList.remove('hide');
-  f.innerHTML=`<div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center"><span>The Soup Census</span>${ADMIN.ok?'<span>Organizer tools are on for this tab.</span><button class="lnk" id="adout">Sign out of organizer tools</button>':'<button class="lnk" id="adin">Organizer sign-in</button>'}</div>`;
+  f.innerHTML=`<div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center"><span>The Soup Census</span><button class="lnk" id="fbopen" style="color:var(--red);font-weight:700">Send feedback</button>${ADMIN.ok?'<span>Organizer tools are on for this tab.</span><button class="lnk" id="adout">Sign out of organizer tools</button>':'<button class="lnk" id="adin">Organizer sign-in</button>'}</div>`;
   const i=$('#adin');if(i)i.onclick=askAdmin;
+  $('#fbopen').onclick=askFeedback;
   const o=$('#adout');if(o)o.onclick=()=>{ADMIN.pass=null;ADMIN.ok=false;S.owner=false;try{sessionStorage.removeItem('soupcensus-admin')}catch(e){}drawFooter();route()};
 }
 function askAdmin(){
@@ -1233,6 +1236,27 @@ function askAdmin(){
   $('#adno').onclick=()=>dlg.close();
   $('#adf').onsubmit=async e=>{e.preventDefault();const p=$('#adp').value;$('#admsg').textContent='Checking…';if(await adminCheck(p)){setAdmin(p);dlg.close();drawFooter();route()}else $('#admsg').textContent='That passcode didn’t work.'};
   try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+}
+
+/* ---------- feedback ---------- */
+function askFeedback(){
+  const dlg=$('#confirm'),view=(location.hash||'#survey').slice(1,40);
+  dlg.innerHTML=`<div class="dt"><h2>Send feedback</h2><p>What's working, what's confusing, what's missing? Only the organizer reads this.</p><form id="fbf"><label style="display:grid;gap:6px;font-weight:600">Your feedback<textarea id="fbm" maxlength="2000" required></textarea></label><label style="display:grid;gap:6px;font-weight:600;margin-top:12px">Email <span style="font-weight:400;font-size:14px;color:var(--mute)">Optional, only if you'd like a reply.</span><input type="text" id="fbc" maxlength="200" autocomplete="email" inputmode="email"></label><div class="btns"><button class="btn" type="submit">Send</button><button class="btn ghost" type="button" id="fbno">Cancel</button></div><p class="cap" id="fbmsg" role="status"></p></form></div>`;
+  $('#fbno').onclick=()=>dlg.close();
+  $('#fbf').onsubmit=async e=>{e.preventDefault();const m=$('#fbm').value.trim(),c=$('#fbc').value.trim(),msg=$('#fbmsg');
+    if(!m){msg.textContent='Write a few words first.';return}
+    msg.textContent='Sending…';
+    try{const{error}=await S.sb.from('feedback').insert({user_id:S.uid,page:view,message:m.slice(0,2000),contact:c.slice(0,200)||null});
+      if(error)throw error;
+      dlg.innerHTML=`<div class="dt"><h2>Thanks!</h2><p>Your feedback was sent.</p><div class="btns"><button class="btn" id="fbok">Close</button></div></div>`;$('#fbok').onclick=()=>dlg.close();}
+    catch(err){const code=String(err&&err.code||'');msg.textContent=code==='23514'?'That\'s a lot of feedback at once. Please try again in a while.':code==='42P01'||code==='PGRST205'?'Feedback isn\'t switched on for this site yet.':'Couldn\'t send it. Check your connection and try again.'}};
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+}
+async function loadInbox(){
+  const box=$('#inbox');if(!box)return;box.innerHTML='<p class="small mute">Loading…</p>';
+  try{const{data,error}=await S.sb.rpc('admin_feedback',{pass:ADMIN.pass});if(error)throw error;
+    box.innerHTML=data&&data.length?data.map(f=>`<div class="sug" style="grid-template-columns:minmax(0,1fr)"><div><p style="margin:0;white-space:pre-wrap">${esc(f.message)}</p><span class="small mute">${esc(new Date(f.created_at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${f.page?' · from '+esc(f.page):''}${f.contact?' · '+esc(f.contact):''}</span></div></div>`).join(''):'<p class="small mute">No feedback yet.</p>';}
+  catch(e){box.innerHTML=`<p class="small mute">${String(e&&e.code)==='PGRST202'||String(e&&e.code)==='42883'?'The feedback inbox isn\'t set up yet: run the feedback setup script in Supabase.':'Couldn\'t load feedback.'}</p>`}
 }
 
 /* ---------- startup ---------- */
