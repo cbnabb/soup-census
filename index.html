@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Soup Census</title>
-<meta name="soup-census-version" content="2026-12-16.7">
+<meta name="soup-census-version" content="2026-12-16.8">
 <meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,6 +133,10 @@ select,input[type=number],input[type=text],textarea{font-size:16px;min-height:44
 .pt{cursor:pointer}.pt:focus-visible circle.ring{stroke:var(--teal);stroke-width:3}
 .stamp{display:inline-block;margin:6px 6px 2px;font-size:13px;padding:4px 10px;border:1.5px solid var(--red);color:var(--red);border-radius:999px}
 .cap{font-size:14px;color:var(--mute);margin:8px 4px 0}
+.mdefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.mdef{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.45}
+.mdef b{display:block;margin:2px 0 4px}.mdef p{margin:4px 0 0}
+#lbdef .mdef{margin:0 0 12px}
 .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:30px;margin-top:30px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .cols h3,.tools h3{font-size:28px;margin-bottom:10px}
@@ -791,6 +795,22 @@ const M={
   vsC:{l:'Liking vs. the census (potluck minus everyone)',lo:'likes it less than the census',hi:'likes it more than the census',f:sgn,dom:null,pot:true},
   vsT:{l:'Have eaten it vs. the census (percentage points)',lo:'fewer have eaten it',hi:'more have eaten it',f:v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))+' pts',dom:null,pot:true}
 };
+/* plain-language definitions shown under the chart and leaderboard */
+const MDEF={
+  likeAdj:['How much people who have eaten the soup like it, from −3 (dislike very much) to +3 (like very much).','The average liking rating from people who have eaten it. Each person’s ratings are first re-centered on their own average (for anyone with five or more ratings), so generous and harsh raters count equally.'],
+  like:['How much people who have eaten the soup like it, from −3 (dislike very much) to +3 (like very much).','The plain average of liking ratings from people who have eaten it, with no adjustment for generous or harsh raters.'],
+  trial:['How many people have eaten the soup.','The number who answered “Have eaten” on the checklist, divided by everyone who answered the checklist for that soup.'],
+  aware:['How many people have at least heard of the soup.','“Have eaten” plus “Heard of, not eaten,” divided by everyone who answered the checklist for that soup. The checklist shows a description, so this measures recognition with a hint.'],
+  curious:['Among people who haven’t eaten it, how many want to try it.','The share answering “Very” or “Extremely interested” to “How interested are you in trying it?”, asked only of people who haven’t eaten it.'],
+  divisive:['How much people disagree about the soup.','The standard deviation of liking ratings. Around 1 means broad agreement; 2 or more means people are split between loving and disliking it.'],
+  effort:['How much work it takes to make from scratch.','From typical traditional recipes rather than the survey: total time (on a log scale from 15 minutes to 12 hours) averaged with how hands-on the cooking is, giving a score from 1 (easy) to 5 (a project).'],
+  bw:['How often the soup wins when people pick favorites.','From the “most” and “least” picks in sets of four. Each pick is turned into head-to-head wins and losses, and a Bradley–Terry model estimates the chance this soup beats a typical soup.'],
+  bwc:['A simple tally of favorite and least-favorite picks.','(Times picked “most” minus times picked “least”) divided by times shown, from −1 (always least) to +1 (always most).'],
+  under:['Whether a soup is loved more than its popularity suggests. High means loved by the people who have had it but not widely eaten; low means widely eaten but less loved.','Adjusted liking minus the share who have eaten it, after putting both on the same standardized scale across all soups shown. 0 is average.'],
+  vsC:['How much more or less this potluck likes the soup than everyone else.','The potluck’s average liking minus the full census’s average liking, on the −3 to +3 scale.'],
+  vsT:['How many more of this potluck have eaten the soup than everyone else.','The potluck’s “Have eaten” share minus the full census’s share, in percentage points.']
+};
+const mdefHtml=(k,role)=>{const m=M[k],d=MDEF[k];if(!m||!d)return'';return `<div class="mdef">${role?`<span class="small mute">${role}</span>`:''}<b>${esc(m.l)}</b><p>${esc(d[0])}</p><p><span class="mute">How it’s calculated:</span> ${esc(d[1])}</p></div>`};
 const PRESETS=[
   {k:'gems',l:'Hidden gems',x:'trial',y:'likeAdj',q:['Hidden gems','Crowd favorites','Little known, little loved','Familiar, less loved'],cap:'Top left: loved by the people who have had it, but few have.'},
   {k:'orig',l:'The original matrix',x:'under',y:'effort',q:['Overrated, high effort','Underrated, worth the work','Overrated, low effort','Underrated and easy'],cap:'The chart that started this, rebuilt from survey answers and typical recipe times.'},
@@ -939,7 +959,8 @@ function renderResults(){
   <div class="ctrls"><label>Across<select id="sx">${opt(R.x)}</select></label><label>Up<select id="sy">${opt(R.y)}</select></label><label>Minimum responses<input type="number" id="mn" min="1" max="100" value="${R.minN}" style="width:6em"></label></div>
   <div class="chartbox">${S.sim?'<span class="stamp">Simulated data, preview only</span>':''}<svg id="chart" role="img" aria-label="Soup chart"></svg></div>
   <p class="cap" id="cap"></p>
-  <div class="cols"><div><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="rows"></div><p class="cap" id="few"></p></div>
+  <div class="mdefs">${mdefHtml(R.x,'Across (left to right)')}${mdefHtml(R.y,'Up (bottom to top)')}</div>
+  <div class="cols"><div><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="lbdef"></div><div id="rows"></div><p class="cap" id="few"></p></div>
   <div><h3>Response tracker</h3><div id="trk"></div><h3 style="margin-top:20px">Data quality</h3><div id="dq"></div></div></div>
   ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p>${S.backend==='supabase'&&S.owner?'<h3 style="margin-top:24px">Feedback inbox</h3><div id="inbox"></div>':''}</div>`:''}`;
   for(const b of el.querySelectorAll('[data-pot]'))b.onclick=()=>{S.potSel=b.dataset.pot||null;renderResults()};
@@ -951,7 +972,7 @@ function renderResults(){
   $('#flt').onchange=e=>{S.filter=e.target.value;renderResults()};
   $('#incf').onchange=e=>{S.incFlag=e.target.checked;renderResults()};
   $('#lb').onchange=e=>{R.lb=e.target.value;drawRows(C)};
-  $('#cap').textContent=(pr?pr.cap+' ':'')+`Axes cross at the median soup. Faded soups have fewer than ${FEW} responses, so treat their positions as rough. Tap a soup for details.`;
+  $('#cap').textContent=(pr?pr.cap+' ':'')+`The lines cross at the middle soup on each measure, so the four corners compare soups with each other rather than with fixed cutoffs. Faded soups have fewer than ${FEW} responses, so treat their positions as rough. Tap a soup for details.`;
   drawRows(C);drawTracker(C);drawDQ(C);
   const c1=$('#csv1');if(c1){c1.onclick=()=>copy(csvResp());$('#csv2').onclick=()=>copy(csvBW())}
   const rs=$('#reset');if(rs)rs.onclick=askReset;
@@ -992,6 +1013,7 @@ function rankRanges(list,k,C){
   return out;
 }
 function drawRows(C){
+  $('#lbdef').innerHTML=mdefHtml(R.lb,'');
   const k=R.lb,m=M[k],list=C.soups.filter(s=>C.st[s.id][k]).sort((a,b)=>C.st[b.id][k].v-C.st[a.id][k].v);
   const vals=list.flatMap(s=>{const o=C.st[s.id][k];return[o.v,o.lo??o.v,o.hi??o.v]});
   const dom=m.dom||[Math.min(0,...vals),Math.max(...vals,.01)],P=v=>Math.max(0,Math.min(100,(v-dom[0])/(dom[1]-dom[0])*100)),rr=rankRanges(list,k,C);
