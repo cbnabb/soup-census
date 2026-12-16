@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en" data-look="diner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Soup Census</title>
+<meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Libre+Franklin:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--df:"Alfa Slab One",Rockwell,Georgia,serif;--bf:"Libre Franklin",Arial,sans-serif;--sf:"Yellowtail","Brush Script MT",cursive;--bg:light-dark(#fbf0d9,#1a1211);--paper:light-dark(#fffaee,#26191a);--ink:light-dark(#2b1b15,#f7ead2);--mute:light-dark(#7c6352,#bba48c);--line:light-dark(#ebd5b0,#4a3230);--teal:light-dark(#16806f,#7fd8c4);--red:light-dark(#c62a2f,#ff7b6f);--rim:#fffdf8;--hi:light-dark(#f8e3bb,#3b2522);--sel:light-dark(#dff4ee,#173530);--gold:#f3b335;--cream:#fff7e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 var(--bf);overflow-x:clip}
+h1,h2,h3{font-family:var(--df);font-weight:400;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.mute{color:var(--mute)}.small{font-size:14px}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:var(--cream);position:relative;padding-bottom:18px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:repeating-conic-gradient(#1c1414 0 25%,var(--cream) 0 50%) 0 0/18px 18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;padding-top:22px;padding-bottom:16px}
+.brand h1{font-size:clamp(36px,6vw,52px);color:var(--cream);text-shadow:3px 3px 0 #7d1418}
+.brand p{margin:4px 0 0;font-family:var(--sf);color:var(--gold);font-size:26px;line-height:1.1}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--cream);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600}
+nav a[aria-current=page]{background:var(--cream);color:#c62a2f}
+.note{background:var(--hi);border-radius:10px;padding:10px 14px;margin:16px 0 0;font-size:15px}
+</style>
+<header>
+  <div class="wrap top">
+    <div class="brand"><h1>The Soup Census</h1><p>What the crowd really thinks of soup</p></div>
+    <nav id="nav"><a href="#survey">Survey</a><a href="#results">Results</a><a href="#recipes">Recipes</a><a href="#add">Add a soup</a><a href="#method">Method</a></nav>
+  </div>
+</header>
+<div class="wrap"><p id="status" class="note hide" role="status"></p></div>
+
+<style>
+main.wrap{padding-top:20px;padding-bottom:60px}
+.card,.chartbox,dialog{background:var(--paper);border:2px solid var(--red);box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--red);border-radius:14px}
+.card{padding:clamp(18px,3vw,34px)}
+.narrow{max-width:780px}
+.kicker{font-family:var(--sf);color:var(--red);font-size:24px;line-height:1;margin:0 0 6px}
+.card h2{font-size:clamp(28px,4.4vw,40px);margin-bottom:10px}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin-bottom:14px}
+.bar{flex:1;height:5px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:var(--cream);font-weight:700;text-decoration:none}
+.btn.ghost{background:none;color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.lnk{background:none;border:0;padding:10px 0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px}
+.intro ol{padding-left:22px;margin:14px 0}.intro li{margin:10px 0}
+.time{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:8px 16px;border-radius:999px;background:var(--gold);color:#2b1b15}
+.time b{font-family:var(--df);font-weight:400;font-size:22px;line-height:1.1}.time span{font-size:14px;font-weight:600}
+.mins{display:inline-block;font-size:13px;font-weight:600;color:var(--teal);border:1.5px solid currentColor;border-radius:999px;padding:0 8px;margin-left:4px}
+.thumb{width:56px;height:56px;flex:none;display:block}
+.thumb svg,.thumb img,.bowl svg,.bowl img{width:100%;height:100%;display:block;border-radius:50%}
+.thumb img,.bowl img{object-fit:cover;filter:saturate(.95) contrast(1.03)}
+.desc{margin:2px 0 0;font-size:14.5px;color:var(--mute);line-height:1.4}
+.org{font-family:var(--sf);color:var(--teal);font-size:19px;line-height:1}
+</style>
+<main class="wrap">
+
+<style>
+.srows{display:grid;gap:0;margin-top:6px}
+.srow{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,380px);gap:8px 14px;align-items:center;padding:12px 0;border-bottom:2px dotted var(--line)}
+@media(max-width:760px){.srow{grid-template-columns:56px minmax(0,1fr)}.srow .seg3{grid-column:1/-1}}
+.srow b{font-weight:700}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sb{min-height:46px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.2}
+.sb:hover{border-color:var(--ink)}
+.sb[aria-checked=true]{border-color:var(--teal);background:var(--sel);font-weight:700}
+.legendrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:4px 0 0}
+</style>
+<section id="v-survey" aria-label="Survey"></section>
+
+<style>
+.rate{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,4vw,48px);align-items:start}
+@media(max-width:760px){.rate{grid-template-columns:minmax(0,1fr)}}
+.soup{text-align:center}
+.bowl{width:min(280px,58vw);aspect-ratio:1;margin:0 auto 14px;display:block}
+.soup h3{font-size:clamp(32px,5vw,44px)}
+.soup .org{display:block;margin:8px 0 10px;font-size:24px}
+.soup .about{max-width:34ch;margin:0 auto}
+.credit{font-size:13px;color:var(--mute);margin-top:10px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;font-size:19px;line-height:1.35;margin-bottom:12px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.opt::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mute)}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-checked=true]{border-color:var(--teal);background:var(--sel)}
+.opt[aria-checked=true]::before{border:6px solid var(--teal)}
+.chkopt::before{border-radius:4px}.chkopt[aria-checked=true]::before{border:0;background:var(--teal);box-shadow:inset 0 0 0 4px var(--sel)}
+.bwrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:2px dotted var(--line)}
+@media(max-width:560px){.bwrow{grid-template-columns:48px minmax(0,1fr)}.bwrow .pick2{grid-column:1/-1}}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:200px}
+.pk{min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600}
+.pk[aria-pressed=true].most{background:var(--teal);border-color:var(--teal);color:var(--cream)}
+.pk[aria-pressed=true].least{background:var(--red);border-color:var(--red);color:var(--cream)}
+.pq{margin:18px 0}
+.pq select{width:100%;max-width:480px}
+select,input[type=number],input[type=text],textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper)}
+</style>
+
+<style>
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 30px;align-items:end;margin-bottom:16px}
+.rhead h2{font-size:clamp(28px,4.4vw,42px);max-width:22ch}
+.figs{display:flex;gap:26px;flex-wrap:wrap}
+.figs div{font-size:14px;color:var(--mute)}
+.figs b{display:block;font-family:var(--df);font-weight:400;font-size:34px;line-height:1;color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}
+.chip{flex:none;min-height:40px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);font-size:15px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--cream)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0 14px}
+.ctrls label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.chk{display:flex!important;align-items:center;gap:8px!important;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}.chk.hide{display:none!important}
+.chartbox{position:relative;padding:8px}
+#chart{display:block;width:100%}
+#chart text{font-family:var(--bf)}#chart text.ax{font-family:var(--sf)}
+.pt{cursor:pointer}.pt:focus-visible circle.ring{stroke:var(--teal);stroke-width:3}
+.stamp{display:inline-block;margin:6px 6px 2px;font-size:13px;padding:4px 10px;border:1.5px solid var(--red);color:var(--red);border-radius:999px}
+.cap{font-size:14px;color:var(--mute);margin:8px 4px 0}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:30px;margin-top:30px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3,.tools h3{font-size:28px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:3.4em minmax(0,9em) minmax(0,1fr) 4em;gap:10px;align-items:center;padding:7px 4px;border:0;border-bottom:2px dotted var(--line);background:none;text-align:left;width:100%}
+.row:hover{background:var(--hi)}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .val{text-align:right;font-variant-numeric:tabular-nums}
+.row .rk{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.track{position:relative;height:14px}
+.track .ci{position:absolute;top:6px;height:2px;background:var(--mute);opacity:.6}
+.track .dot{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--teal)}
+.track .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.hbars{display:grid;gap:6px;font-size:15px}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.6em;gap:10px;align-items:center}
+.hb .t{position:relative;height:12px;background:var(--hi);border-radius:3px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--teal)}
+.hb .t i.r{background:var(--red)}
+.hb .t s{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.blk{margin-bottom:26px}.blk h4{margin:0 0 8px;font-size:16px}
+.tools{margin-top:34px;padding-top:20px;border-top:2px dotted var(--line)}
+</style>
+<section id="v-results" class="hide" aria-label="Results"></section>
+
+<style>
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+@media(max-width:820px){.add{grid-template-columns:minmax(0,1fr)}}
+form label{display:grid;gap:6px;margin:14px 0;font-weight:600}
+form label span{font-weight:400;font-size:14px;color:var(--mute)}
+textarea{min-height:90px;resize:vertical}
+.sug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:2px dotted var(--line)}
+.sug p{margin:2px 0 0;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:start}
+.sbtn{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:14px}
+</style>
+<style>
+.rbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:14px 0 18px}
+.rbar label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.rbar input[type=search]{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);width:min(320px,80vw)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.rc{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-content:start}
+.rc .thumb{width:64px;height:64px;grid-row:span 2}
+.rc b{font-size:17px}
+.rc .meta{grid-column:1/-1;font-size:14px;color:var(--mute);margin:6px 0 0}
+.rlinks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rlinks a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--red);color:var(--red);font-weight:700;font-size:14px;text-decoration:none}
+.rlinks a:first-child{background:var(--red);color:var(--cream)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--teal);border:1.5px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:2px}
+.recipes h2{font-size:clamp(30px,5vw,44px)}
+</style>
+<section id="v-recipes" class="hide recipes" aria-label="Recipes"></section>
+<section id="v-add" class="hide" aria-label="Add a soup"></section>
+
+<style>
+.method{max-width:780px}
+.method h2{font-size:clamp(30px,5vw,42px);margin-bottom:10px}
+.method h3{font-size:26px;margin:30px 0 8px}
+.method dt{font-weight:700;margin-top:12px}.method dd{margin:2px 0 0}
+.q{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:12px 0}
+.q b{display:block}.q ul{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
+</style>
+<section id="v-method" class="hide method" aria-label="Method">
+  <h2>How the census works</h2>
+  <p>Each person goes through four short steps, about six minutes in total. Combined results stay hidden until they finish, so the crowd's answers can't anchor theirs.</p>
+
+  <h3>1. Which soups do you know?</h3>
+  <p>A checklist of every soup, in a random order for each person, a page at a time. Each row shows a photo, the name, where it comes from and a one-line description written in neutral terms (ingredients and how it's served, without evaluative words). Each soup needs one of three answers before moving on:</p>
+  <div class="q"><b>Have eaten / Heard of, not eaten / Not heard of</b><ul><li>A forced choice for every row rather than "check all that apply", which tends to undercount because people skim long lists.</li><li>This gives awareness and trial rates for every soup from every respondent.</li></ul></div>
+
+  <h3>2. Ratings</h3>
+  <p>A round of 20 soups, one at a time, chosen from the checklist answers. Soups the crowd has rated least so far come first, so scarce soups gather ratings faster.</p>
+  <div class="q"><b>For soups they've eaten: Overall, how much do you like or dislike [soup]?</b><ul><li>Seven fully labeled points from "Dislike very much" to "Like very much", with "Neither like nor dislike" in the middle: a shortened form of the nine-point hedonic scale used in food science.</li></ul></div>
+  <div class="q"><b>For up to 5 soups they haven't eaten: How interested are you in trying [soup]?</b><ul><li>Not at all, Slightly, Moderately, Very, or Extremely interested.</li></ul></div>
+
+  <h3>3. Best and worst in sets of four</h3>
+  <div class="q"><b>Of these four soups, which do you like most, and which least?</b><ul><li>Best–worst scaling (MaxDiff), using only soups the person has eaten. Each answer ranks the top and bottom soup against the other three, so one screen yields five of the six possible pairwise comparisons. Six sets in the first pass; more are optional.</li></ul></div>
+
+  <h3>4. About you</h3>
+  <p>Where they mostly grew up, an age band, how often they eat soup, and how they eat, each with "Prefer not to say". Results can be filtered by these groups to show how much the sample leans one way.</p>
+  <div class="q"><b>Which of these describe how you eat? (Select all that apply.)</b><ul><li>No dietary restrictions, Vegetarian, Vegan, Pescatarian, I don’t eat pork, I don’t eat beef, I don’t eat shellfish, Gluten-free, Dairy-free, Another restriction not listed, Prefer not to say.</li><li>"No dietary restrictions" and "Prefer not to say" can't be combined with other answers. Avoidances are asked about directly (pork, beef) rather than through religious labels.</li><li>Diet matters for interpretation: a vegetarian marking a meat soup "Heard of, not eaten" lowers its trial rate for reasons unrelated to taste. Liking is unaffected, since it only comes from people who have eaten the soup. The "Eats meat" and "Vegetarian or vegan" filters show how much diet moves each soup's numbers.</li></ul></div>
+
+  <h3>Controls for bias and data quality</h3>
+  <dl>
+    <dt>Randomized order</dt><dd>Checklist order, rating order, and the position of soups within each best–worst set are randomized for each person. Rating positions are recorded so drift can be checked.</dd>
+    <dt>Counterbalanced scale direction</dt><dd>Half of respondents see rating scales with the positive end first. The direction stays fixed for each person.</dd>
+    <dt>Quality flags</dt><dd>Respondents are flagged, and left out of results by default, if they give the same liking rating 10 or more times in a row or average under 0.8 seconds per checklist soup.</dd>
+    <dt>Corrections</dt><dd>On any rating card a person can correct their checklist answer ("I haven't actually eaten this").</dd>
+  </dl>
+
+  <h3>Measures</h3>
+  <dl>
+    <dt>Liking</dt><dd>Mean rating among people who have eaten the soup, from −3 to +3, with a 95% confidence interval. The adjusted version re-centers each person's ratings on their own average (for people with at least five ratings) to offset generous or harsh raters.</dd>
+    <dt>Heard of it / Have eaten it</dt><dd>Share of checklist respondents giving each answer, with Wilson 95% intervals. Awareness is aided, since names come with descriptions.</dd>
+    <dt>Interest in trying</dt><dd>Among people who haven't eaten it, the share answering "Very" or "Extremely interested".</dd>
+    <dt>Divisiveness</dt><dd>Standard deviation of liking ratings.</dd>
+    <dt>Best–worst</dt><dd>Win chance against a typical soup, from a Bradley–Terry model fit to the pairs implied by every best–worst answer, with a small prior to keep a few lucky wins from producing extreme scores. The count score (times picked best minus times picked worst, divided by appearances, from −1 to +1) is shown alongside.</dd>
+    <dt>Effort to make</dt><dd>From recipes rather than the survey. Each soup gets a typical total time for a traditional from-scratch version (homemade broth where the dish usually has one, store-bought noodles unless handmade noodles define the dish, overnight soaking excluded) and a hands-on rating. The 1 to 5 score averages the two, with time on a log scale from 15 minutes to 12 hours. These are editorial estimates spot-checked against published recipes, which can differ by a factor of two or more for the same soup.</dd>
+    <dt>Underrated index</dt><dd>Adjusted liking minus the share who have eaten it, both standardized across soups.</dd>
+    <dt>Rank ranges</dt><dd>Where a measure has confidence intervals, each soup's rank is shown as a range: the best rank is one plus the number of soups whose interval sits entirely above it, and the worst counts every soup whose interval reaches its own. Overlapping intervals mean the order between those soups isn't settled.</dd>
+  </dl>
+
+  <h3>How many responses are enough</h3>
+  <p>With a typical spread of about 1.5 points on the liking scale, 30 ratings give a margin of about ±0.5 points and 100 give about ±0.3. Telling apart two soups half a point apart takes about 140 ratings each. Awareness and trial rates reach ±6 points at about 300 checklist respondents. As a rule of thumb: 30 to 50 people for a pilot, about 300 to report soups in broad tiers, and 1,000 or more for fairly stable rankings among well-known soups. The Results page tracks progress against these marks.</p>
+
+  <h3>Photo credits</h3>
+  <p>Photos are freely licensed images from Wikimedia Commons, cropped to a square and resized. Soups without a suitable free photo show a plain bowl in the soup's color until one is found. Each link opens the original file with its full license.</p>
+  <ul id="credits" class="small" style="columns:2 260px;padding-left:18px"></ul>
+
+  <h3>Limitations</h3>
+  <p>Respondents are whoever the link reaches, not a representative sample. Liking comes only from people who have eaten a soup, who may be more inclined to like it. Photos are real but can still sway judgments, and 19 soups still show a plain bowl instead of a photo, so they share the same circular crop and light color treatment.</p>
+</section>
+</main>
+
+<footer id="foot" class="hide" style="border-top:2px dotted var(--line);padding:18px 0 40px;font-size:14px;color:var(--mute)"></footer>
+<dialog id="detail" aria-label="Soup details"></dialog>
+<dialog id="confirm" aria-label="Confirm reset"></dialog>
+<style>
+dialog{color:var(--ink);padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(20,10,8,.5)}
+.dt{padding:22px clamp(16px,4vw,30px) 26px}
+.dt .head{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px}
+.dt .bowl{width:110px;margin:0}
+.dt h2{font-size:32px}
+.x{position:sticky;top:0;float:right;margin:10px 10px 0 0;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-size:22px;line-height:1}
+</style>
+
+<style>
+.phonehint{display:none}
+/* responsive layer: phone and desktop */
+.narrow{margin-inline:auto}
+.actbar{position:sticky;bottom:0;z-index:2;background:var(--paper);margin:16px -8px 0;padding:12px 8px;border-top:2px dotted var(--line)}
+@media(min-width:1000px){.rate{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}.card .rate{align-items:center}}
+@media(max-width:760px){
+  .soup{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 14px;text-align:left;align-items:center}
+  .soup .bowl{width:96px;margin:0;grid-row:span 2}
+  .soup h3{font-size:clamp(24px,7vw,30px);align-self:end}
+  .soup .org{margin:0;font-size:20px;align-self:start}
+  .soup .about{grid-column:1/-1;margin:8px 0 0;max-width:none;font-size:15px;color:var(--mute)}
+  .soup .credit{grid-column:1/-1;margin-top:4px}
+  .rate{gap:16px}
+  legend{font-size:18px;margin-bottom:10px}
+  .opts{gap:6px}
+}
+@media(max-width:600px){
+  .wrap{padding:0 14px}
+  .top{padding-top:14px;padding-bottom:10px;gap:6px}
+  .brand h1{font-size:32px;text-shadow:2px 2px 0 #7d1418}
+  .brand p{font-size:19px}
+  nav{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px;scrollbar-width:none;width:calc(100% + 28px)}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex:none;padding:9px 13px;font-size:15px}
+  header{padding-bottom:14px}header::after{height:14px;background-size:14px 14px}
+  main.wrap{padding-top:14px}
+  .card{padding:18px 16px}
+  .card h2{font-size:26px}
+  .kicker{font-size:21px}
+  .srow{grid-template-columns:44px minmax(0,1fr);gap:6px 12px;padding:12px 0}
+  .srow .thumb{width:44px;height:44px}
+  .sb{font-size:13.5px;padding:6px 4px}
+  .legendrow{display:none}.phonehint{display:block!important}
+  .bwrow .thumb{width:44px;height:44px}
+  .rhead{margin-bottom:8px}.rhead h2{font-size:26px}
+  .figs{gap:18px}.figs b{font-size:28px}
+  .ctrls{gap:8px 10px}.ctrls label{flex:1 1 150px}.ctrls select{width:100%}
+  .cols h3,.tools h3{font-size:24px}
+  .row{grid-template-columns:3em minmax(0,1fr) 3.8em;gap:2px 8px}
+  .row .track{grid-column:2/3;grid-row:2}
+  .hb{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.8em;gap:8px;font-size:14px}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:88vh}
+  .dt .head{grid-template-columns:76px minmax(0,1fr);gap:14px}.dt .bowl{width:76px}.dt h2{font-size:26px}
+  .rc{grid-template-columns:56px minmax(0,1fr)}.rc .thumb{width:56px;height:56px}
+  .time b{font-size:19px}
+  .method h3{font-size:22px}
+}
+</style>
+<script>
+{
+const BASE=[
+["gumbo","Gumbo","United States (Louisiana)","Stock thickened with a dark roux and okra or filé, with seafood or chicken and sausage, served over rice.","#6b3f1f","Gumbo"],
+["bun-bo-hue","Bún bò Huế","Vietnam","Lemongrass and chili beef broth with thick round rice noodles, beef shank and pork.","#c0492b","Bún bò Huế"],
+["cocido","Cocido","Spain","Chickpeas simmered with meats, sausage and vegetables; the broth is often served first, then the solids.","#c9a464","Cocido madrileño"],
+["menudo","Menudo","Mexico","Beef tripe in a red chile broth with hominy, topped with onion, oregano and lime.","#a8321f","Menudo (soup)"],
+["wonton","Wonton soup","China","Clear broth with pork or shrimp dumplings, often with greens or noodles.","#e8d8a8","Wonton"],
+["mee-soto","Mee soto","Malaysia and Singapore","Yellow noodles in a turmeric-spiced chicken broth with shredded chicken.","#d9a632","Mee soto"],
+["rawon","Rawon","Indonesia (East Java)","Beef soup colored nearly black with keluak nuts, served with rice and bean sprouts.","#2e231d","Rawon"],
+["sancocho","Sancocho","Latin America","Meat broth with plantain, yuca, corn and other root vegetables.","#d7b46a","Sancocho"],
+["harira","Harira","Morocco","Tomato soup with lentils, chickpeas and herbs, often with lamb; traditional during Ramadan.","#b5512e","Harira"],
+["banh-canh","Bánh canh","Vietnam","Thick tapioca or rice noodles in broth, often with crab, shrimp or pork.","#e0a36b","Bánh canh"],
+["ramen","Ramen","Japan","Wheat noodles in pork, chicken, soy or miso broth, with toppings such as egg, pork and scallion.","#d9b98a","Ramen"],
+["bouillabaisse","Bouillabaisse","France (Marseille)","Fish and shellfish stew with saffron, fennel and tomato, served with rouille and bread.","#c9562a","Bouillabaisse"],
+["lagman","Lagman","Central Asia","Hand-pulled noodles with lamb, peppers and vegetables in broth.","#b5482a","Lagman (food)"],
+["lobster-bisque","Lobster bisque","France","Smooth, cream-finished soup made from lobster stock.","#e08a5a","Bisque (food)"],
+["pho","Phở","Vietnam","Rice noodles in a clear, spiced beef or chicken broth, with fresh herbs, lime and chili on the side.","#c99a5b","Pho"],
+["laksa","Laksa","Malaysia and Singapore","Noodles in a coconut curry broth with shrimp, chicken or tofu puffs.","#e07b2f","Laksa"],
+["pozole","Pozole","Mexico","Hominy stew with pork or chicken in a red, green or white broth, topped with cabbage, radish and lime.","#b8402a","Pozole"],
+["sop-konro","Sop konro","Indonesia (Makassar)","Beef rib soup darkened with keluak and spiced with coriander and lemongrass.","#3a2a20","Sop konro"],
+["borscht","Borscht","Ukraine and Eastern Europe","Beet soup, usually with cabbage and potato, served with sour cream and dill.","#a3223a","Borscht"],
+["french-onion","French onion soup","France","Slow-cooked onions in beef broth, baked under toasted bread and melted cheese.","#a8692f","French onion soup"],
+["matzo-ball","Matzo ball soup","Ashkenazi Jewish","Chicken broth with dumplings made from matzo meal, egg and fat.","#e5c56a","Matzah ball"],
+["galbitang","Galbitang","Korea","Clear beef short rib broth with radish and glass noodles.","#e6dcc4","Galbi-tang"],
+["zurek","Żurek","Poland","Sour soup made from fermented rye, with sausage and hard-boiled egg.","#e9e1cf","Żurek"],
+["oxtail","Oxtail soup","Many cuisines","Broth slow-cooked from oxtail, with vegetables and sometimes beans or barley.","#6e3b24","Oxtail soup"],
+["vori-vori","Vori vori","Paraguay","Chicken broth with small dumplings of cornmeal and cheese.","#efd77a","Vori vori"],
+["avgolemono","Avgolemono","Greece","Chicken broth thickened with egg and lemon, usually with rice or orzo.","#f0dd94","Avgolemono"],
+["tortilla","Tortilla soup","Mexico","Tomato and dried chile broth with fried tortilla strips, avocado, cheese and cream.","#b8442c","Tortilla soup"],
+["goulash","Goulash","Hungary","Paprika-seasoned beef soup with onions, peppers and potatoes.","#9c3720","Goulash"],
+["chili","Chili","United States (Texas)","Stew of meat and/or beans with chile peppers and cumin.","#8a2e1c","Chili con carne"],
+["samgyetang","Samgyetang","Korea","Whole young chicken stuffed with glutinous rice, ginseng and jujube, simmered in broth.","#efe6d0","Samgye-tang"],
+["kharcho","Kharcho","Georgia (country)","Beef soup with rice, walnuts and sour plum paste.","#9a3c25","Kharcho"],
+["sopa-de-lima","Sopa de lima","Mexico (Yucatán)","Chicken broth flavored with a local lime, served with fried tortilla strips.","#e2c27a","Sopa de lima"],
+["chicken-noodle","Chicken noodle soup","Many cuisines","Chicken broth with egg noodles, carrot, celery and pieces of chicken.","#e9c766","Chicken soup"],
+["portuguese-bean","Portuguese bean soup","United States (Hawaii)","Kidney beans with ham hock, Portuguese sausage, potato and cabbage in tomato broth.","#b2502f","Portuguese bean soup"],
+["minestrone","Minestrone","Italy","Vegetable soup with beans and pasta or rice.","#c0632f","Minestrone"],
+["black-bean","Black bean soup","Latin America and Caribbean","Black beans cooked with onion, pepper, garlic and cumin, often partly puréed.","#2b2220","Black bean soup"],
+["ajiaco","Ajiaco","Colombia","Chicken and potato soup with corn and the herb guascas, served with cream, capers and avocado.","#e3cf8a","Ajiaco"],
+["clam-chowder","Clam chowder","United States (New England)","Cream-based soup of clams, potatoes, onion and salt pork.","#f0ead8","Clam chowder"],
+["split-pea","Split pea soup","Many cuisines","Thick soup of dried split peas, often cooked with ham or bacon.","#a3a33f","Pea soup"],
+["corn-chowder","Corn chowder","United States","Cream-based soup of corn, potatoes and onion.","#f1dc8e","Corn chowder"],
+["broccoli-cheddar","Broccoli cheddar soup","United States","Cream-based broccoli soup with melted cheddar.","#d9b84a","Broccoli soup"],
+["red-pepper","Roasted red pepper soup","Many cuisines","Smooth soup of roasted red peppers, often with tomato and cream.","#d9532c","Roasted red pepper soup"],
+["beef-barley","Beef barley soup","Many cuisines","Beef, pearl barley, carrot and celery in broth.","#8a5a32","Beef and barley soup"],
+["caldo-de-res","Caldo de res","Mexico","Beef shank broth with corn on the cob, cabbage, carrot and potato.","#c9893f","Caldo de res"],
+["sinigang","Sinigang","Philippines","Sour tamarind broth with pork, shrimp or fish and vegetables.","#d6b98a","Sinigang"],
+["herbal-chicken","Herbal chicken soup","China (Cantonese)","Chicken simmered with Chinese medicinal herbs such as angelica root and goji berries.","#6b4a2a","Chinese herb soup"],
+["cream-of-mushroom","Cream of mushroom","Many cuisines","Smooth soup of mushrooms, cream and stock.","#cdbb9c","Cream of mushroom soup"],
+["cream-of-crab","Cream of crab","United States (Maryland)","Cream-based soup with lump crab meat and seafood seasoning.","#ecd5a8","Cream of crab soup"],
+["bak-kut-teh","Bak kut teh","Malaysia and Singapore","Pork ribs simmered in a peppery or herbal broth, served with rice and fried dough.","#5a3b22","Bak kut teh"],
+["tomato","Tomato soup","Many cuisines","Smooth soup of cooked tomatoes, sometimes finished with cream.","#c8361f","Tomato soup"],
+["caldo-verde","Caldo verde","Portugal","Potato soup with thinly sliced kale or collards and chouriço.","#9fae5a","Caldo verde"],
+["zuppa-toscana","Zuppa toscana","Italian-American","Sausage, potato and kale in a cream-enriched broth.","#e6d6b5","Zuppa toscana"],
+["pumpkin","Pumpkin soup","Many cuisines","Smooth soup of pumpkin or winter squash.","#e08a2e","Pumpkin soup"],
+["beef-udon","Beef udon","Japan","Thick wheat noodles in dashi broth with thinly sliced simmered beef.","#c69a5c","Udon"],
+["vegetable","Vegetable soup","Many cuisines","Broth with a mix of chopped vegetables, sometimes with tomato.","#c0702f","Vegetable soup"],
+["tom-yum","Tom yum","Thailand","Hot and sour broth with lemongrass, galangal, lime leaf and chili, usually with shrimp.","#e0562a","Tom yum"],
+["sausage","Sausage soup","Many cuisines","Broth with sliced sausage and vegetables, often with beans or potatoes.","#b0603a","Sausage"],
+["kimchi-jjigae","Kimchi jjigae","Korea","Stew of fermented kimchi with pork and tofu.","#c43a22","Kimchi-jjigae"],
+["lentil","Lentil soup","Many cuisines","Lentils cooked with onion, carrot and spices such as cumin.","#c0802e","Lentil soup"],
+["lohikeitto","Lohikeitto","Finland","Salmon soup with potatoes, leek and dill in a milk or cream broth.","#f1e3c6","Lohikeitto"],
+["potato-leek","Potato leek soup","France","Potatoes and leeks in stock, chunky or puréed; served cold, it's vichyssoise.","#ece3c0","Leek soup"],
+["tom-kha-gai","Tom kha gai","Thailand","Coconut milk broth with chicken, galangal, lemongrass and lime.","#f2e6c8","Tom kha kai"],
+["clam-miso","Clam miso soup","Japan","Miso soup made with whole small clams in their shells.","#c9a66b","Miso soup"],
+["cauliflower","Cauliflower soup","Many cuisines","Smooth soup of cauliflower, stock and often cream or cheese.","#efe8d6","Cauliflower"],
+["gazpacho","Gazpacho","Spain (Andalusia)","Cold soup of blended raw tomato, pepper, cucumber, olive oil and bread.","#d2452e","Gazpacho"],
+["egg-drop","Egg drop soup","China","Thickened broth with thin ribbons of beaten egg.","#efd36a","Egg drop soup"],
+["miso","Miso soup","Japan","Dashi broth with miso paste, tofu, seaweed and scallion.","#b98a4a","Miso soup"],
+["italian-wedding","Italian wedding soup","Italian-American","Broth with small meatballs, leafy greens and small pasta.","#d9c48a","Wedding soup"],
+["hot-and-sour","Hot and sour soup","China","Thickened broth with tofu, mushrooms and egg, seasoned with vinegar and white pepper.","#8a5a2e","Hot and sour soup"],
+["mulligatawny","Mulligatawny","Anglo-Indian","Curry-spiced soup of lentils or chicken, often with rice and apple.","#d08a2e","Mulligatawny"],
+["egusi","Egusi soup","West Africa","Ground melon seeds cooked with leafy greens, palm oil and meat or fish; eaten with fufu or pounded yam.","#9c8f3a","Egusi"],
+["okroshka","Okroshka","Russia","Cold soup of kvass or kefir with chopped raw vegetables, egg, potato and meat.","#ece6d2","Okroshka"],
+["tortellini-brodo","Tortellini in brodo","Italy (Emilia-Romagna)","Small filled pasta served in clear meat broth.","#e3c27a","Tortellini"],
+["sundubu","Sundubu-jjigae","Korea","Stew of soft uncurdled tofu in a chili broth, often with seafood and a raw egg.","#d24a2a","Sundubu-jjigae"],
+["tteokguk","Tteokguk","Korea","Sliced rice cakes in clear beef broth with egg; traditional at Lunar New Year.","#efe9dc","Tteokguk"],
+["pepper-soup","Pepper soup","West Africa","Thin, spiced broth with goat, chicken or fish, seasoned with chili and calabash nutmeg.","#a8562f","Pepper soup"],
+["groundnut","Groundnut soup","West Africa","Soup of ground peanuts, tomato and chili with chicken or fish.","#b5652e","Groundnut soup"],
+["callaloo","Callaloo","Caribbean","Leafy greens such as amaranth or taro leaves cooked with okra, coconut milk and spices.","#4f7a35","Callaloo"],
+["chupe","Chupe de camarones","Peru","Shrimp soup with potato, corn, milk, cheese and egg, seasoned with ají.","#e08a3a","Chupe"],
+["solyanka","Solyanka","Russia","Sour soup of pickles, olives and mixed meats or fish, served with lemon and sour cream.","#b85a2e","Solyanka"],
+["shchi","Shchi","Russia","Cabbage soup, fresh or fermented, served with sour cream.","#d6c48a","Shchi"],
+["cullen-skink","Cullen skink","Scotland","Smoked haddock, potato and onion in milk.","#efe3c6","Cullen skink"],
+["scotch-broth","Scotch broth","Scotland","Lamb or mutton with barley, root vegetables and dried peas.","#cdb58a","Scotch broth"],
+["ribollita","Ribollita","Italy (Tuscany)","Bean and vegetable soup thickened with day-old bread.","#a87a3f","Ribollita"],
+["pasta-fagioli","Pasta e fagioli","Italy","Beans and small pasta in a tomato or plain broth.","#b8603a","Pasta e fagioli"],
+["manhattan-chowder","Manhattan clam chowder","United States (New York)","Clams, potatoes and vegetables in a tomato broth.","#c9452c","Clam chowder"],
+["she-crab","She-crab soup","United States (South Carolina)","Cream-based crab soup with crab roe and a splash of sherry.","#ecc98e","She-crab soup"],
+["sopa-de-ajo","Sopa de ajo","Spain","Garlic soup with paprika, bread and poached or beaten egg.","#c98a3a","Garlic soup"],
+["fasolada","Fasolada","Greece","White beans simmered with tomato, carrot, celery and olive oil.","#c9622e","Fasolada"],
+["ash-reshteh","Ash reshteh","Iran","Thick soup of herbs, beans and noodles, topped with kashk and fried onion.","#7a7a3a","Ash reshteh"],
+["yayla","Yayla çorbası","Turkey","Yogurt soup with rice, finished with dried mint in butter.","#f0ead6","Yayla çorbası"],
+["molokhia","Molokhia","Egypt","Finely chopped jute leaves cooked in broth with garlic and coriander.","#3f5a2a","Molokhia"],
+["bun-rieu","Bún riêu","Vietnam","Rice vermicelli in a tomato broth with a crab and pork cake.","#d65a2e","Bún riêu"],
+["khao-soi","Khao soi","Thailand (North)","Egg noodles in a coconut curry broth, topped with crisp fried noodles.","#d9862e","Khao soi"],
+["tinola","Tinola","Philippines","Chicken in a ginger broth with green papaya and chili leaves.","#e3cf9a","Tinola"],
+["rasam","Rasam","India (South)","Thin, tangy broth of tamarind, tomato, pepper and cumin.","#b8452a","Rasam"],
+["thukpa","Thukpa","Tibet and Nepal","Noodles in broth with vegetables and meat.","#c99a5a","Thukpa"],
+["beef-noodle-tw","Taiwanese beef noodle soup","Taiwan","Braised beef and wheat noodles in a soy and spice broth.","#7a3b22","Beef noodle soup"],
+["birria","Birria","Mexico (Jalisco)","Goat or beef stewed in an adobo of dried chiles, served with its consommé.","#8e2a1c","Birria"],
+["potato","Potato soup","Many cuisines","Potatoes in a milk or cream base, often with bacon, cheese and chives.","#ede2c8","Potato soup"],
+["beer-cheese","Beer cheese soup","United States (Wisconsin)","Cheddar melted into a beer and stock base.","#e0b04a","Beer cheese soup"],
+["cioppino","Cioppino","United States (San Francisco)","Fish and shellfish stewed in tomato and wine.","#c0402a","Cioppino"],
+["sopa-de-fideo","Sopa de fideo","Mexico","Toasted thin noodles in a tomato and chicken broth.","#c8502f","Sopa de fideo"],
+["mohinga","Mohinga","Myanmar","Rice noodles in a fish and lemongrass broth thickened with rice flour.","#c99a4a","Mohinga"],
+["tarator","Tarator","Bulgaria","Cold soup of yogurt, cucumber, garlic, dill and walnuts.","#e9efe2","Tarator"],
+["chlodnik","Chłodnik","Poland and Lithuania","Cold soup of beets, cucumber and dill in kefir or buttermilk.","#e57ba0","Chłodnik"],
+["navy-bean","Navy bean soup","United States","White navy beans cooked with ham and onion.","#e0d2b0","Senate bean soup"]
+].map(([id,n,o,d,c,w])=>({id,n,o,d,c,w}));
+/* effort from typical traditional from-scratch recipes: total minutes (excluding overnight soaking) and hands-on work 1-3 */
+const EFF={};for(const t of `gumbo:180:3 bun-bo-hue:240:3 cocido:210:2 menudo:270:2 wonton:90:3 mee-soto:105:2 rawon:150:2 sancocho:120:2 harira:120:2 banh-canh:120:2 ramen:720:3 bouillabaisse:120:3 lagman:150:3 lobster-bisque:120:3 pho:360:2 laksa:90:3 pozole:180:2 sop-konro:180:2 borscht:120:2 french-onion:120:2 matzo-ball:180:2 galbitang:180:1 zurek:90:1 oxtail:240:1 vori-vori:90:2 avgolemono:90:2 tortilla:60:2 goulash:150:2 chili:180:2 samgyetang:120:2 kharcho:150:2 sopa-de-lima:90:2 chicken-noodle:120:1 portuguese-bean:150:1 minestrone:75:2 black-bean:150:1 ajiaco:120:2 clam-chowder:75:2 split-pea:120:1 corn-chowder:60:1 broccoli-cheddar:45:1 red-pepper:60:1 beef-barley:120:1 caldo-de-res:180:1 sinigang:75:1 herbal-chicken:150:1 cream-of-mushroom:45:1 cream-of-crab:40:1 bak-kut-teh:120:1 tomato:45:1 caldo-verde:45:1 zuppa-toscana:45:1 pumpkin:60:1 beef-udon:40:1 vegetable:60:1 tom-yum:30:1 sausage:45:1 kimchi-jjigae:40:1 lentil:50:1 lohikeitto:40:1 potato-leek:50:1 tom-kha-gai:30:1 clam-miso:60:1 cauliflower:45:1 gazpacho:150:1 egg-drop:15:1 miso:20:1 italian-wedding:75:2 hot-and-sour:40:2 mulligatawny:60:1 egusi:75:2 okroshka:90:2 tortellini-brodo:240:3 sundubu:30:1 tteokguk:90:1 pepper-soup:75:1 groundnut:75:1 callaloo:60:1 chupe:75:2 solyanka:120:2 shchi:90:1 cullen-skink:45:1 scotch-broth:150:1 ribollita:150:2 pasta-fagioli:60:1 manhattan-chowder:75:2 she-crab:60:2 sopa-de-ajo:30:1 fasolada:120:1 ash-reshteh:150:2 yayla:40:2 molokhia:90:2 bun-rieu:120:3 khao-soi:90:2 tinola:60:1 rasam:30:1 thukpa:75:2 beef-noodle-tw:210:2 birria:300:2 potato:50:1 beer-cheese:40:1 cioppino:75:2 sopa-de-fideo:30:1 mohinga:120:2 tarator:15:1 chlodnik:90:1 navy-bean:150:1`.split(' ')){const[id,m,h]=t.split(':');EFF[id]={m:+m,h:+h}}
+const effIndex=e=>{const t=Math.max(0,Math.min(1,Math.log(e.m/15)/Math.log(720/15)));return((1+4*t)+(e.h*2-1))/2};
+const HANDS=['mostly hands-off','some hands-on work','a lot of hands-on work'];
+const fmtTime=m=>m<60?`${m} minutes`:(()=>{const h=Math.round(m/30)/2,w=Math.floor(h),f=h-w?'½':'';return `about ${w}${f} hour${h>1?'s':''}`})();
+const PHOTOS={"ajiaco": {"src": "img/ajiaco.jpg", "by": "Mauricio Giraldo from Bogotá, Colombia", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Ajiaco.jpg"}, "ash-reshteh": {"src": "img/ash-reshteh.jpg", "by": "AilinParsa", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Ash_Reshteh.JPG"}, "avgolemono": {"src": "img/avgolemono.jpg", "by": "robin.norwood", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Avgolemono_soup.jpg"}, "bak-kut-teh": {"src": "img/bak-kut-teh.jpg", "by": "Chainwit.", "lic": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Song_Fa_Bak_Kut_Teh%2C_New_Bridge_Rd%2C_Singapore_%282023%29_06.jpg"}, "banh-canh": {"src": "img/banh-canh.jpg", "by": "Kham Tran - www.khamtran.com", "lic": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:Banh-Canh-Noodle-Soup.jpg"}, "beef-noodle-tw": {"src": "img/beef-noodle-tw.jpg", "by": "MDRX", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Lanzhou_La_Mian.jpg"}, "beef-udon": {"src": "img/beef-udon.jpg", "by": "加茂川の民", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:%E9%B6%8F%E5%A4%A9%E3%81%AE%E3%81%86%E3%81%A9%E3%82%93.jpg"}, "beer-cheese": {"src": "img/beer-cheese.jpg", "by": "Superbass", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:2018-01-04-Biersuppe-5775.jpg"}, "birria": {"src": "img/birria.jpg", "by": "Equipo 9mkt", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Plato_de_birria.jpg"}, "borscht": {"src": "img/borscht.jpg", "by": "liz west from Boxborough, MA", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Borscht_served.jpg"}, "bouillabaisse": {"src": "img/bouillabaisse.jpg", "by": "Slastic", "lic": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:Bullabessa.jpg"}, "bun-bo-hue": {"src": "img/bun-bo-hue.jpg", "by": "Chainwit.", "lic": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_-_Ch%E1%BB%A3_%C4%90%C3%B4ng_Ba_%282024%29_-_img_02.jpg"}, "bun-rieu": {"src": "img/bun-rieu.jpg", "by": "TarnishedPath", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg"}, "caldo-verde": {"src": "img/caldo-verde.jpg", "by": "Mateus Hidalgo", "lic": "CC BY-SA 2.5 br", "u": "https://commons.wikimedia.org/wiki/File:Caldo_verde.jpg"}, "callaloo": {"src": "img/callaloo.jpg", "by": "https://www.flickr.com/photos/67276179@N08/", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Callaloo.jpg"}, "cauliflower": {"src": "img/cauliflower.jpg", "by": "Gerda Arendt", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Soup%2C_Paris.jpg"}, "chicken-noodle": {"src": "img/chicken-noodle.jpg", "by": "Hoyabird8", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Chicken_Noodle_Soup.jpg"}, "chili": {"src": "img/chili.jpg", "by": "Carstor", "lic": "CC BY-SA 2.5", "u": "https://commons.wikimedia.org/wiki/File:Bowl_of_chili.jpg"}, "chlodnik": {"src": "img/chlodnik.jpg", "by": "User:TreasuryTag", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Lurid_borscht.jpg"}, "chupe": {"src": "img/chupe.jpg", "by": "Greg Ma", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Chupe_de_Camarones.jpg"}, "cioppino": {"src": "img/cioppino.jpg", "by": "Kelly Sue DeConnick", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Cioppino.jpg"}, "clam-chowder": {"src": "img/clam-chowder.jpg", "by": "Jon SullivanThe original uploader was Y6y6y6 at English Wikipedia.", "lic": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Quail_07_bg_041506.jpg"}, "cocido": {"src": "img/cocido.jpg", "by": "Tnarik", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:CocidoMadrile%C3%B1o.jpg"}, "corn-chowder": {"src": "img/corn-chowder.jpg", "by": "tomatoes and friends", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Vegan_Garden_Corn_Chowder_with_Chives_%28cropped%29.jpg"}, "cream-of-crab": {"src": "img/cream-of-crab.jpg", "by": "Andrea from Silver Spring, MD, USA", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Cream_of_crab_soup.jpg"}, "cream-of-mushroom": {"src": "img/cream-of-mushroom.jpg", "by": "Redeemer|Vodesnet", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cream_mushroom_soup_3.jpg"}, "cullen-skink": {"src": "img/cullen-skink.jpg", "by": "Metukkalihis", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cullen_Skink.JPG"}, "egg-drop": {"src": "img/egg-drop.jpg", "by": "Sharon Chen from Austin, United States", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:5-Minute_Egg_Drop_Soup-5_%2832079790121%29.jpg"}, "fasolada": {"src": "img/fasolada.jpg", "by": "Miansari66", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Fasolada.JPG"}, "french-onion": {"src": "img/french-onion.jpg", "by": "Ludovic Péron", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Soupe_%C3%A0_l%27oignon.jpg"}, "galbitang": {"src": "img/galbitang.jpg", "by": "Beeniru", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Galbitang_%EA%B0%88%EB%B9%84%ED%83%95_beeniru.jpg"}, "gazpacho": {"src": "img/gazpacho.jpg", "by": "Haydn Blackey", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Gazpacho_Malague%C3%B1o_con_su_%E2%80%9Cpica%C3%ADto%E2%80%9D_-_Moreno%2C_Playa_Burriana_%28cropped%29.jpg"}, "goulash": {"src": "img/goulash.jpg", "by": "Lily15", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Gulyas080.jpg"}, "groundnut": {"src": "img/groundnut.jpg", "by": "Londonsista", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Fufu.jpg"}, "gumbo": {"src": "img/gumbo.jpg", "by": "Amadscientist", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Gumbo.JPG"}, "harira": {"src": "img/harira.jpg", "by": "Kattusa24", "lic": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Harira.png"}, "hot-and-sour": {"src": "img/hot-and-sour.jpg", "by": "BrokenSphere", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Ping_SJ_hot_%26_sour_soup.JPG"}, "italian-wedding": {"src": "img/italian-wedding.jpg", "by": "Napoli culturale", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Minestra_maritata.jpg"}, "khao-soi": {"src": "img/khao-soi.jpg", "by": "Chainwit.", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Khao_Soi_Northern_Thai_food_%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2_%E0%B8%9C%E0%B8%B1%E0%B8%81%E0%B8%94%E0%B8%AD%E0%B8%87.jpg"}, "kharcho": {"src": "img/kharcho.jpg", "by": "Lesya Dolyk", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Kharcho_soup_of_beef_with_walnuts_and_rice%2C_Georgian_cuisine_%282%29.jpg"}, "kimchi-jjigae": {"src": "img/kimchi-jjigae.jpg", "by": "한국농수산식품유통공사", "lic": "KOGL Type 1", "u": "https://commons.wikimedia.org/wiki/File:Korean_stew_dish_-_Kimchi-jjigae_Kimchi_Stew_2019_%2801%29.jpg"}, "laksa": {"src": "img/laksa.jpg", "by": "Giddy98", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Nyonya_Laksa.jpg"}, "lentil": {"src": "img/lentil.jpg", "by": "Roland Unger", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:EgFoodLentilSoup.jpg"}, "lobster-bisque": {"src": "img/lobster-bisque.jpg", "by": "Unknown author", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Lobster_bisque.jpg"}, "lohikeitto": {"src": "img/lohikeitto.jpg", "by": "aiko99ann", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Finland_salmonsoup_01.jpg"}, "matzo-ball": {"src": "img/matzo-ball.jpg", "by": "SoulSkorpion", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Matzah_balls.JPG"}, "mee-soto": {"src": "img/mee-soto.jpg", "by": "Gunawan Kartapranata", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Soto_Mie_Bogor_2.JPG"}, "menudo": {"src": "img/menudo.jpg", "by": "David Martin Davies", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Bowl_of_menudo_stew.jpg"}, "minestrone": {"src": "img/minestrone.jpg", "by": "Daniel Ziegener", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Minestrone_soup_%285%29.jpg"}, "miso": {"src": "img/miso.jpg", "by": "Ocdp", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Miso_Soup_001.jpg"}, "mohinga": {"src": "img/mohinga.jpg", "by": "Charles Haynes", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Mohnga.jpg"}, "molokhia": {"src": "img/molokhia.jpg", "by": "Habib M'henni", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Molokheya_Egypt%2C_2012.JPG"}, "mulligatawny": {"src": "img/mulligatawny.jpg", "by": "GeoTrinity", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Mulligatawny-Soup_Mumbai.jpg"}, "navy-bean": {"src": "img/navy-bean.jpg", "by": "Thomson200", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Senate_bean_soup%2C_United_States_Capitol_Visitor_Center%2C_April_2019.jpg"}, "okroshka": {"src": "img/okroshka.jpg", "by": "Pannet", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BE%D0%BA%D1%80%D0%BE%D1%88%D0%BA%D0%B0.jpg"}, "oxtail": {"src": "img/oxtail.jpg", "by": "Raimond Spekking", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Oxtail_soup_with_sliced_bread-93321.jpg"}, "pasta-fagioli": {"src": "img/pasta-fagioli.jpg", "by": "Spinoziano", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg"}, "pepper-soup": {"src": "img/pepper-soup.jpg", "by": "bob walker", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Assorted_meat_pepper_soup_at_Lagos_Island.jpg"}, "pho": {"src": "img/pho.jpg", "by": "SerraKnightz", "lic": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Bowl_of_Meatball_pho.jpg"}, "potato-leek": {"src": "img/potato-leek.jpg", "by": "Ewan Munro from London, UK", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Mon_Plaisir%2C_Covent_Garden%2C_London_%283717184145%29.jpg"}, "pozole": {"src": "img/pozole.jpg", "by": "T.Tseng", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Green_pozole%2C_dressed_%2829161841908%29_%28cropped%29.jpg"}, "pumpkin": {"src": "img/pumpkin.jpg", "by": "Wald1siedel", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:K%C3%BCrbissuppe_mit_Kern%C3%B6l.JPG"}, "ramen": {"src": "img/ramen.jpg", "by": "Quercus acuta", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg"}, "rawon": {"src": "img/rawon.jpg", "by": "christian razukas from Honolulu, Hawaii", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Rawon_Setan_II.jpg"}, "ribollita": {"src": "img/ribollita.jpg", "by": "Ta4e Negodue", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Ribollita_Siena.jpg"}, "samgyetang": {"src": "img/samgyetang.jpg", "by": "wizdata", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Samgye-tang_2.jpg"}, "sancocho": {"src": "img/sancocho.jpg", "by": "Daguerreroa", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Sancocho_de_espinazo_de_cerdo.jpg"}, "scotch-broth": {"src": "img/scotch-broth.jpg", "by": "bnhsu", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Lunch_at_Inveraray_Castle_-_Scotch_broth_%2814342541740%29.jpg"}, "shchi": {"src": "img/shchi.jpg", "by": "Шнапс", "lic": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Schi.jpg"}, "she-crab": {"src": "img/she-crab.jpg", "by": "Jo Anna Barber from Hillsborough, NC, USA", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:She-Crab_Soup.jpg"}, "sinigang": {"src": "img/sinigang.jpg", "by": "Jessartcam", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:The_Best_Sinigang_Cuisine.jpg"}, "solyanka": {"src": "img/solyanka.jpg", "by": "Pannet", "lic": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Soljanka_food_05.jpg"}, "sopa-de-ajo": {"src": "img/sopa-de-ajo.jpg", "by": "G M", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:00_Sopa_de_Ajo.jpg"}, "sopa-de-fideo": {"src": "img/sopa-de-fideo.jpg", "by": "T.Tseng", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Sopita_de_fideo_%28regular%29%2C_chicken%2C_avocado%2C_corn.jpg"}, "sopa-de-lima": {"src": "img/sopa-de-lima.jpg", "by": "Aome7937", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Sopa_de_lima.jpg"}, "split-pea": {"src": "img/split-pea.jpg", "by": "User:Opalaisen", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Hernekeitto.jpg"}, "sundubu": {"src": "img/sundubu.jpg", "by": "행복한 초록개구리", "lic": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Sundubu-jjigae.jpg"}, "tarator": {"src": "img/tarator.jpg", "by": "Rainer Zenz", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cacik-1.jpg"}, "tom-kha-gai": {"src": "img/tom-kha-gai.jpg", "by": "Evan Joshua Swigart (TheCulinaryGeek) from Chicago, Illinois, USA; hom…", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Flickr_preppybyday_4711943668--Tom_kha_gai.jpg"}, "tom-yum": {"src": "img/tom-yum.jpg", "by": "Takeaway", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Tom_yam_kung_maenam.jpg"}, "tomato": {"src": "img/tomato.jpg", "by": "Ella Olsson from Stockholm, Sweden", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Tomato_soup%2C_plant-based_%2844040252791%29.jpg"}, "tortilla": {"src": "img/tortilla.jpg", "by": "Elizabethcasasola", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Sopa_de_tortilla_con_chicharron_de_real_del_monte.jpg"}, "tteokguk": {"src": "img/tteokguk.jpg", "by": "soscs", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Tteokguk.jpg"}, "vegetable": {"src": "img/vegetable.jpg", "by": "Jennifer", "lic": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Vegetable_udon_noodle_soup.jpg"}, "vori-vori": {"src": "img/vori-vori.jpg", "by": "Overkill53", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Vor%C3%AD_vor%C3%AD_paraguay.jpg"}, "wonton": {"src": "img/wonton.jpg", "by": "Sumit Surai", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pork_Steamed_Wontons.jpg"}, "yayla": {"src": "img/yayla.jpg", "by": "E4024", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Yayla_%C3%A7orbas%C4%B1.jpg"}, "zuppa-toscana": {"src": "img/zuppa-toscana.jpg", "by": "Ithunn", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Ribollita_toscana.JPG"}}; /* freely licensed photos from Wikimedia Commons, cropped and resized */
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const median=a=>{if(!a.length)return 0;a=a.slice().sort((p,q)=>p-q);const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
+const wilson=(k,n)=>{if(!n)return null;const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return{v:p,lo:Math.max(0,c-h),hi:Math.min(1,c+h),n}};
+const mci=a=>{if(!a.length)return null;const m=mean(a),h=a.length>1?1.96*sd(a)/Math.sqrt(a.length):0;return{v:m,lo:m-h,hi:m+h,n:a.length}};
+const pct=v=>Math.round(v*100)+'%';
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const col=s=>/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#c9a464';
+
+function bowl(s){
+  const p=PHOTOS[s.id];
+  if(p)return `<img src="${esc(p.src)}" alt="${esc(s.n)}">`;
+  const h=hash(s.id);let dots='';
+  for(let i=0;i<5;i++){const a=((h>>(i*5))&31)/31*6.28,r=8+((h>>(i*3))&15);dots+=`<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" r="${2+(i%2)}" fill="#000" opacity=".12"/>`}
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(s.n)}"><circle cx="50" cy="51.5" r="48" fill="#000" opacity=".08"/><circle cx="50" cy="50" r="47" fill="var(--rim)" stroke="var(--red)" stroke-width="2.5"/><circle cx="50" cy="50" r="37" fill="${col(s)}"/>${dots}<ellipse cx="39" cy="36" rx="13" ry="6" fill="#fff" opacity=".16" transform="rotate(-25 39 36)"/></svg>`;
+}
+
+/* ---------- instrument ---------- */
+const SCR=[[1,'Have eaten'],[2,'Heard of, not eaten'],[3,'Not heard of']];
+const QL=[[3,'Like very much'],[2,'Like moderately'],[1,'Like slightly'],[0,'Neither like nor dislike'],[-1,'Dislike slightly'],[-2,'Dislike moderately'],[-3,'Dislike very much']];
+const QI=[[5,'Extremely interested'],[4,'Very interested'],[3,'Moderately interested'],[2,'Slightly interested'],[1,'Not at all interested']];
+const PROF={
+  reg:{q:'Where did you mostly grow up?',o:['United States: Northeast','United States: Midwest','United States: South','United States: West','Canada','Mexico, Central America or the Caribbean','South America','Europe','Middle East or North Africa','Sub-Saharan Africa','South Asia','East Asia','Southeast Asia','Australia, New Zealand or the Pacific Islands','Prefer not to say']},
+  age:{q:'What is your age?',o:['Under 25','25 to 34','35 to 44','45 to 54','55 to 64','65 or older','Prefer not to say']},
+  freq:{q:'How often do you eat soup?',o:['Several times a week','About once a week','A few times a month','About once a month','Less than once a month','Prefer not to say']},
+  diet:{q:'Which of these describe how you eat?',o:['No dietary restrictions','Vegetarian','Vegan','Pescatarian (fish and seafood, but no other meat)','I don’t eat pork','I don’t eat beef','I don’t eat shellfish','Gluten-free','Dairy-free','Another restriction not listed','Prefer not to say']}
+};
+const DIET_ALONE=[0,10]; /* answers that can't be combined with others */
+const isVeg=r=>Array.isArray(r.prof?.diet)&&r.prof.diet.some(i=>i===1||i===2);
+const eatsMeat=r=>Array.isArray(r.prof?.diet)&&r.prof.diet.length&&!r.prof.diet.some(i=>i===1||i===2||i===3||i===10);
+const ROUND=20,INT_MAX=5,PAGE=12,BWN=6;
+
+/* ---------- state ---------- */
+const S={db:null,user:null,uid:null,owner:false,mode:'connecting',all:{},me:null,meLoaded:false,respLoaded:false,metaLoaded:false,epoch:0,sugg:{},suggLoaded:false,mod:{approved:[],hidden:[]},modLoaded:false,sim:false,extra:null,cur:null,scrPage:null,pageAns:{},pageT:0,bwQ:[],bwI:0,bwSel:{},started:false,filter:'all',incFlag:false,focus:false};
+const LS='soupcensus.v2';
+function lsGet(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');return d&&d.v===2?d:null}catch(e){return null}}
+function lsSet(v){try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}}
+function status(t){const el=$('#status');el.textContent=t||'';el.classList.toggle('hide',!t)}
+
+function userSoups(){
+  const by={};
+  for(const[u,d]of Object.entries(S.sugg)){if((d.ep||0)!==S.epoch)continue;for(const it of(d.items||[])){if(!it||!String(it.id||'').startsWith('u-'))continue;const id=String(it.id),e=by[id]||(by[id]={id,n:'',o:'',d:'',c:'#c9a464',users:new Set(),t:Infinity,user:true});e.users.add(u);if((it.t||0)<e.t){e.n=String(it.n||'').slice(0,60);e.o=String(it.o||'').slice(0,60);e.d=String(it.d||'').slice(0,200);e.t=it.t||0}}}
+  return Object.values(by);
+}
+function soupsAll(){
+  const hid=new Set(S.mod.hidden||[]),ap=new Set(S.mod.approved||[]);
+  return BASE.filter(s=>!hid.has(s.id)).concat(userSoups().filter(s=>!hid.has(s.id)&&(ap.has(s.id)||s.users.size>=2||s.users.has(S.uid||'me'))));
+}
+const soupById=id=>soupsAll().find(s=>s.id===id)||BASE.find(s=>s.id===id)||userSoups().find(s=>s.id===id);
+
+/* ---------- saving ---------- */
+let saving=false,dirty=false;
+async function saveMe(){
+  if(!S.me)return;
+  S.me.v=2;S.me.ep=S.epoch;
+  if(S.mode==='local'){lsSet(S.me);return}
+  if(S.mode!=='shared'||!S.meLoaded)return;
+  if(saving){dirty=true;return}
+  saving=true;
+  try{await S.db.doc('responses/'+S.uid).set(clone(S.me))}
+  catch(e){
+    if(e&&e.code==='invalid_argument'){S.mode='readonly';status('Your access to this page doesn’t allow saving answers. Ask the organizer for access that lets you take part; until then you can view results.')}
+    else if(e&&e.code==='quota_exceeded')status('The census database is full, so new answers can’t be saved. Let the organizer know.');
+    else{dirty=true;setTimeout(()=>{saving=false;saveMe()},1500+Math.random()*1500);return}
+  }
+  saving=false;if(dirty){dirty=false;saveMe()}
+}
+
+/* ---------- my survey ---------- */
+const visIds=()=>soupsAll().map(s=>s.id);
+function ensureMe(){if(!S.me)S.me={v:2,ep:S.epoch,dir:Math.random()<.5?1:0,sorder:shuffle(visIds()),scr:{},sp:[],a:{},pn:0,rs:0,ri:0,bw:[],prof:null,started:now()}}
+function syncOrder(){const have=new Set(S.me.sorder),add=visIds().filter(id=>!have.has(id));if(add.length)S.me.sorder=S.me.sorder.concat(shuffle(add))}
+const scrList=()=>{const v=new Set(visIds());return S.me.sorder.filter(id=>v.has(id))};
+const scrPending=()=>scrList().filter(id=>!S.me.scr[id]);
+const eatenIds=()=>{const v=new Set(visIds());return Object.keys(S.me.scr).filter(id=>S.me.scr[id]===1&&v.has(id))};
+const rated=()=>Object.keys(S.me.a).length;
+function globalCounts(){
+  const L={},I={};
+  const docs=Object.entries(S.all).filter(([u,d])=>u!==S.uid&&d&&d.v===2&&(d.ep||0)===S.epoch).map(x=>x[1]);
+  if(S.me)docs.push(S.me);
+  for(const d of docs)for(const[id,x]of Object.entries(d.a||{})){if(typeof x.l==='number')L[id]=(L[id]||0)+1;if(typeof x.i==='number')I[id]=(I[id]||0)+1}
+  return{L,I};
+}
+function ratingItems(){
+  const v=new Set(visIds()),L=[],I=[];
+  for(const[id,s]of Object.entries(S.me.scr)){if(!v.has(id)||S.me.a[id])continue;(s===1?L:I).push(id)}
+  return{L,I};
+}
+const roundDone=()=>{const{L,I}=ratingItems();return rated()-S.me.rs>=ROUND||(!L.length&&(!I.length||S.me.ri>=INT_MAX))};
+function pickNext(){
+  const{L,I}=ratingItems(),c=globalCounts();
+  const useI=I.length&&S.me.ri<INT_MAX&&(!L.length||Math.random()<.25);
+  const pool=useI?I:L;if(!pool.length)return null;
+  const cnt=useI?c.I:c.L;
+  const id=pool.map(id=>[id,(cnt[id]||0)+Math.random()*.9]).sort((a,b)=>a[1]-b[1])[0][0];
+  return{id,k:useI?'i':'l'};
+}
+
+/* ---------- recipe links ---------- */
+/* preferred recipe sites, searched first; add or reorder here */
+const RECIPE_SITES=[['Serious Eats','seriouseats.com'],['NYT Cooking','cooking.nytimes.com']];
+const recipeLinks=s=>{
+  const base=s.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L')+(/soup|chowder|bisque|stew/i.test(s.n)?'':' soup')+' recipe';
+  const pref=encodeURIComponent(base+' ('+RECIPE_SITES.map(x=>'site:'+x[1]).join(' OR ')+')'),any=encodeURIComponent(base);
+  return `<a href="https://www.google.com/search?q=${pref}" target="_blank" rel="noopener">${RECIPE_SITES.map(x=>esc(x[0])).join(' & ')}</a><a href="https://www.google.com/search?q=${any}" target="_blank" rel="noopener">All recipe sites</a><a href="https://www.youtube.com/results?search_query=${any}" target="_blank" rel="noopener">Videos</a>`;
+};
+const wantIds=()=>S.me?Object.entries(S.me.a||{}).filter(([id,x])=>typeof x.i==='number'&&x.i>=4&&S.me.scr?.[id]!==1).map(([id])=>id):[];
+
+/* ---------- views ---------- */
+const VIEWS=['survey','results','recipes','add','method'];
+const isView=v=>!$('#v-'+v).classList.contains('hide');
+function route(){
+  let v=(location.hash||'#survey').slice(1);if(!VIEWS.includes(v))v='survey';
+  for(const x of VIEWS)$('#v-'+x).classList.toggle('hide',x!==v);
+  for(const a of document.querySelectorAll('#nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  ({survey:renderSurvey,results:renderResults,recipes:renderRecipes,add:renderAdd,method:()=>{}})[v]();
+}
+function refreshResults(){const a=document.activeElement;if(a&&$('#v-results').contains(a)&&/SELECT|INPUT/.test(a.tagName))return;renderResults()}
+const waiting=()=>S.mode==='connecting'?`<div class="card narrow"><h2>Opening the census…</h2><p class="mute">Loading saved answers.</p></div>`:'';
+const stepLine=(n,t)=>`<p class="kicker">Step ${n} of 4: ${t}</p>`;
+
+function renderSurvey(){
+  const el=$('#v-survey');const w=waiting();if(w){el.innerHTML=w;return}
+  if(S.mode==='readonly'&&!S.me){el.innerHTML=`<div class="card narrow"><h2>View-only access</h2><p>Your access to this page lets you see results but not save answers. Ask the organizer for access that lets you take part.</p><div class="btns"><a class="btn" href="#results">See the results</a></div></div>`;return}
+  if(!S.me&&!S.started){
+    el.innerHTML=`<div class="card narrow intro"><p class="time"><b>About 6 minutes</b><span>4 short steps</span></p><h2>Tell us what you think of soup</h2>
+      <ol><li><b>Which soups do you know?</b> <span class="mins">about 3 min</span><br>A quick checklist: for each soup, say whether you've eaten it, only heard of it, or neither.</li><li><b>Ratings.</b> <span class="mins">about 1½ min</span><br>Rate 20 soups, one at a time.</li><li><b>Best and worst.</b> <span class="mins">about 1 min</span><br>Pick your favorite and least favorite from sets of four soups you've eaten.</li><li><b>About you.</b> <span class="mins">about 30 sec</span><br>Four short questions, including how you eat.</li></ol>
+      <p>Answers save as you go, so you can stop and come back. Combined results unlock when you finish.</p>
+      <p class="small mute">Answers are stored under an anonymous account ID, not your name. Everyone taking part sees combined results, and the page reads individual answers (without names) to compute them.${S.mode==='local'?' This view isn’t connected to the shared census, so answers stay in this browser only.':''}</p>
+      <div class="btns"><button class="btn" id="begin">Begin</button><a class="btn ghost" href="#method">How it works</a></div></div>`;
+    $('#begin').onclick=()=>{S.started=true;ensureMe();saveMe();S.focus=true;renderSurvey();scrollTop()};
+    return;
+  }
+  ensureMe();syncOrder();
+  if(S.extra==='bw')return drawBW();
+  if(S.scrPage!=null||scrPending().length)return drawScreener();
+  if((S.extra==='rate'||!S.me.r1)){
+    if(!roundDone()&&(S.cur||(S.cur=pickNext())))return drawCard();
+    S.cur=null;
+    if(!S.me.r1){S.me.r1=true;saveMe()}
+    if(S.extra==='rate')S.extra=null;
+  }
+  if(!S.me.b1){if(eatenIds().length>=4){S.extra='bw';S.bwQ=[];return drawBW()}S.me.b1=true;saveMe()}
+  if(!S.me.prof)return drawProfile();
+  drawDone();
+}
+function scrollTop(){try{$('#v-survey').scrollIntoView({block:'start'})}catch(e){}}
+
+/* step 1: screener */
+function drawScreener(){
+  const ids=scrList(),pages=Math.ceil(ids.length/PAGE);
+  let pg=S.scrPage;
+  if(pg==null){const first=ids.findIndex(id=>!S.me.scr[id]);pg=Math.floor(first/PAGE)}
+  const items=ids.slice(pg*PAGE,pg*PAGE+PAGE);
+  if(S.pageKey!==pg+':'+items.join()){S.pageKey=pg+':'+items.join();S.pageAns={};for(const id of items)if(S.me.scr[id])S.pageAns[id]=S.me.scr[id];S.pageT=now()}
+  const left=items.filter(id=>!S.pageAns[id]).length,newOnes=S.me.r1&&S.scrPage==null;
+  $('#v-survey').innerHTML=`<div class="card">${stepLine(1,'which soups you know')}<div class="prog"><span>Page ${pg+1} of ${pages}</span><span class="bar"><i style="width:${pg/pages*100}%"></i></span></div>
+  <h2>${newOnes?'A few soups were added since your last visit':'For each soup, which describes you?'}</h2>
+  <p class="small mute phonehint">Tap one answer for each soup.</p><p class="legendrow"><span><b>Have eaten:</b> you've had it at least once</span><span><b>Heard of, not eaten:</b> you know of it but haven't had it</span><span><b>Not heard of:</b> new to you</span></p>
+  <div class="srows">${items.map(id=>{const s=soupById(id);return `<div class="srow"><span class="thumb">${bowl(s)}</span><div><b>${esc(s.n)}</b> <span class="org">${esc(s.o||'')}</span><p class="desc">${esc(s.d)}</p></div><div class="seg3" role="radiogroup" aria-label="${esc(s.n)}">${SCR.map(([v,t])=>`<button type="button" class="sb" role="radio" aria-checked="${S.pageAns[id]===v}" data-id="${esc(id)}" data-v="${v}">${t}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="btns actbar"><button class="btn" id="snext" ${left?'disabled':''}>${pg+1<pages?'Next page':'Continue'}</button>${pg>0?'<button class="btn ghost" id="sprev">Previous page</button>':''}<span class="small mute" id="sleft">${left?`${left} soup${left===1?'':'s'} left on this page`:''}</span></div></div>`;
+  for(const b of document.querySelectorAll('.sb'))b.onclick=()=>{
+    const id=b.dataset.id;S.pageAns[id]=+b.dataset.v;
+    for(const x of b.parentNode.children)x.setAttribute('aria-checked',x===b);
+    const l=items.filter(i=>!S.pageAns[i]).length;$('#snext').disabled=!!l;$('#sleft').textContent=l?`${l} soup${l===1?'':'s'} left on this page`:'';
+  };
+  $('#snext').onclick=()=>{
+    const fresh=items.some(id=>!S.me.scr[id]);
+    for(const id of items)S.me.scr[id]=S.pageAns[id];
+    if(fresh)S.me.sp.push([items.length,now()-S.pageT]);
+    saveMe();
+    const nxt=pg+1;S.scrPage=(nxt<pages&&ids.slice(nxt*PAGE,nxt*PAGE+PAGE).every(id=>S.me.scr[id]))?nxt:null;
+    renderSurvey();scrollTop();
+  };
+  const p=$('#sprev');if(p)p.onclick=()=>{S.scrPage=pg-1;renderSurvey();scrollTop()};
+}
+
+/* step 2: ratings */
+function drawCard(){
+  const c=S.cur,s=soupById(c.id);if(!s){S.cur=null;return renderSurvey()}
+  const dir=S.me.dir,inRound=rated()-S.me.rs,prev=S.me.a[c.id]||{};
+  const q=c.k==='l'?`Overall, how much do you like or dislike ${esc(s.n)}?`:`How interested are you in trying ${esc(s.n)}?`;
+  const opts=c.k==='l'?(dir?QL:QL.slice().reverse()):(dir?QI:QI.slice().reverse());
+  const cur=prev[c.k],p=PHOTOS[s.id];
+  $('#v-survey').innerHTML=`<div class="card">${S.me.r1?'<p class="kicker">Bonus round</p>':stepLine(2,'ratings')}<div class="prog"><span>Soup ${Math.min(inRound+1,ROUND)} of ${ROUND}</span><span class="bar"><i style="width:${inRound/ROUND*100}%"></i></span></div>
+  <div class="rate"><div class="soup"><div class="bowl">${bowl(s)}</div><h3>${esc(s.n)}</h3><span class="org">${esc(s.o||'Origin not given')}</span><p class="about">${esc(s.d)}</p>${p?`<p class="credit">Photo: ${esc(p.by)}, ${esc(p.lic)}</p>`:''}</div>
+  <div><fieldset><legend>${q}</legend><div class="opts" role="radiogroup">${opts.map(([v,t])=>`<button type="button" class="opt" role="radio" aria-checked="${cur===v}" data-v="${v}">${esc(t)}</button>`).join('')}</div></fieldset>
+  <div class="links">${lastRated()&&!c.redo?'<button class="lnk" id="prevsoup">Previous soup</button>':''}<button class="lnk" id="fix">${c.k==='l'?'I haven’t actually eaten this':'I have actually eaten this'}</button><button class="lnk" id="skip">Skip this soup</button></div></div></div></div>`;
+  for(const b of document.querySelectorAll('.opt'))b.onclick=()=>{for(const x of document.querySelectorAll('.opt'))x.setAttribute('aria-checked',x===b);setTimeout(()=>commit({[c.k]:+b.dataset.v}),200)};
+  $('#skip').onclick=()=>commit({x:1});
+  $('#fix').onclick=()=>{
+    if(c.k==='l'){S.me.scr[c.id]=2;S.cur=c.redo?null:pickNext()||null;if(c.redo)delete S.me.a[c.id].l}
+    else{S.me.scr[c.id]=1;S.cur={id:c.id,k:'l',redo:c.redo}}
+    saveMe();renderSurvey();
+  };
+  const pv=$('#prevsoup');if(pv)pv.onclick=()=>{const id=lastRated(),x=S.me.a[id];S.cur={id,k:typeof x.l==='number'||S.me.scr[id]===1?'l':'i',redo:true};renderSurvey()};
+  if(S.focus){const f=document.querySelector('.opt[aria-checked=true]')||document.querySelector('.opt');f&&f.focus({preventScroll:true})}
+}
+function lastRated(){let best=null,bp=-1;for(const[id,x]of Object.entries(S.me.a))if((x.p||0)>bp){bp=x.p||0;best=id}return best}
+function commit(ans){
+  const c=S.cur,old=S.me.a[c.id];
+  const rec={...(c.redo&&old?old:{}),...ans,t:now()};
+  if(ans.x){delete rec.l;delete rec.i}
+  rec.p=old?.p??++S.me.pn;
+  S.me.a[c.id]=rec;
+  if(!c.redo&&c.k==='i'&&!ans.x)S.me.ri++;
+  saveMe();S.focus=true;
+  S.cur=c.redo?null:null;
+  if(!roundDone())S.cur=pickNext();
+  renderSurvey();
+}
+
+/* step 3: best-worst */
+function buildBW(n){
+  const E=eatenIds(),cnt={},seen=new Set(S.me.bw.map(b=>b[0].slice().sort().join('|')));
+  for(const b of S.me.bw)for(const id of b[0])cnt[id]=(cnt[id]||0)+1;
+  const out=[];
+  for(let k=0;k<n*4&&out.length<n;k++){
+    const set=E.map(id=>[id,(cnt[id]||0)+Math.random()*1.5]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
+    const key=set.slice().sort().join('|');if(seen.has(key))continue;seen.add(key);
+    for(const id of set)cnt[id]=(cnt[id]||0)+1;out.push(shuffle(set));
+  }
+  return out;
+}
+function drawBW(){
+  const el=$('#v-survey');
+  if(!S.bwQ.length){S.bwQ=buildBW(BWN);S.bwI=0;S.bwSel={}}
+  if(!S.bwQ.length||S.bwI>=S.bwQ.length){S.bwQ=[];S.extra=null;if(!S.me.b1){S.me.b1=true;saveMe()}return renderSurvey()}
+  const set=S.bwQ[S.bwI],sel=S.bwSel;
+  el.innerHTML=`<div class="card narrow">${S.me.b1?'<p class="kicker">More comparisons</p>':stepLine(3,'best and worst')}<div class="prog"><span>Set ${S.bwI+1} of ${S.bwQ.length}</span><span class="bar"><i style="width:${S.bwI/S.bwQ.length*100}%"></i></span></div>
+  <h2>Of these four soups, which do you like most, and which least?</h2><p class="small mute">All four are soups you said you've eaten. Choose one of each.</p>
+  <div>${set.map(id=>{const s=soupById(id);return `<div class="bwrow"><span class="thumb">${bowl(s)}</span><div><b>${esc(s.n)}</b><p class="desc">${esc(s.d)}</p></div><div class="pick2"><button type="button" class="pk most" data-id="${esc(id)}" data-k="m" aria-pressed="${sel.m===id}">Most</button><button type="button" class="pk least" data-id="${esc(id)}" data-k="w" aria-pressed="${sel.w===id}">Least</button></div></div>`}).join('')}</div>
+ <div class="btns actbar"><button class="btn" id="bwnext" ${sel.m&&sel.w&&sel.m!==sel.w?'':'disabled'}>Next</button><button class="lnk" id="bwskip">Skip this set</button>${S.me.b1?'<button class="lnk" id="bwstop">Stop for now</button>':''}</div></div>`;
+  for(const b of el.querySelectorAll('.pk'))b.onclick=()=>{const k=b.dataset.k,o=k==='m'?'w':'m';sel[k]=b.dataset.id;if(sel[o]===sel[k])delete sel[o];drawBW()};
+  $('#bwnext').onclick=()=>{S.me.bw.push([set,sel.m,sel.w,now()]);if(S.me.bw.length>300)S.me.bw=S.me.bw.slice(-300);saveMe();S.bwI++;S.bwSel={};drawBW()};
+  $('#bwskip').onclick=()=>{S.bwI++;S.bwSel={};drawBW()};
+  const st=$('#bwstop');if(st)st.onclick=()=>{S.bwQ=[];S.extra=null;renderSurvey()};
+}
+
+/* step 4: profile */
+function drawProfile(){
+  const sel=S.profSel||(S.profSel={});
+  $('#v-survey').innerHTML=`<div class="card narrow">${stepLine(4,'about you')}<h2>Four questions about you</h2><p class="small mute">These let results be broken out by group. Each has a "Prefer not to say" option.</p>
+  <div class="pq"><label for="preg" style="display:block;font-weight:700;font-size:19px;margin-bottom:8px">${PROF.reg.q}</label><select id="preg"><option value="">Choose one</option>${PROF.reg.o.map((t,i)=>`<option value="${i}" ${sel.reg===i?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  ${['age','freq'].map(k=>`<fieldset class="pq"><legend>${PROF[k].q}</legend><div class="opts" role="radiogroup">${PROF[k].o.map((t,i)=>`<button type="button" class="opt" role="radio" data-k="${k}" data-v="${i}" aria-checked="${sel[k]===i}">${esc(t)}</button>`).join('')}</div></fieldset>`).join('')}
+  <fieldset class="pq"><legend>${PROF.diet.q} <span class="small mute" style="font-weight:400">Select all that apply.</span></legend><div class="opts" role="group">${PROF.diet.o.map((t,i)=>`<button type="button" class="opt chkopt" role="checkbox" data-d="${i}" aria-checked="${(sel.diet||[]).includes(i)}">${esc(t)}</button>`).join('')}</div></fieldset>
+  <div class="btns actbar"><button class="btn" id="pdone" ${['reg','age','freq'].every(k=>sel[k]!=null)&&(sel.diet||[]).length?'':'disabled'}>Finish and see results</button></div></div>`;
+  for(const b of document.querySelectorAll('.opt[data-d]'))b.onclick=()=>{const i=+b.dataset.d;let d=(sel.diet||[]).slice();
+    if(d.includes(i))d=d.filter(x=>x!==i);else if(DIET_ALONE.includes(i))d=[i];else d=d.filter(x=>!DIET_ALONE.includes(x)).concat(i);
+    sel.diet=d.sort((a,b)=>a-b);const y=window.scrollY;drawProfile();window.scrollTo(0,y)};
+  $('#preg').onchange=e=>{sel.reg=e.target.value===''?undefined:+e.target.value;drawProfile();$('#preg').focus()};
+  for(const b of document.querySelectorAll('.opt[data-k]'))b.onclick=()=>{sel[b.dataset.k]=+b.dataset.v;const y=window.scrollY;drawProfile();window.scrollTo(0,y)};
+  $('#pdone').onclick=()=>{S.me.prof={reg:sel.reg,age:sel.age,freq:sel.freq,diet:sel.diet.slice()};S.me.done=now();saveMe();location.hash='#results'};
+}
+function drawDone(){
+  const{L,I}=ratingItems(),more=L.length+Math.max(0,Math.min(I.length,INT_MAX)),E=eatenIds().length;
+  $('#v-survey').innerHTML=`<div class="card narrow"><h2>You’re in the census</h2><p>Thanks. You've told us about ${Object.keys(S.me.scr).length} soups, rated ${rated()}, and finished ${S.me.bw.length} best-and-worst set${S.me.bw.length===1?'':'s'}. Every extra answer sharpens the results, especially for less common soups.</p>
+  ${wantIds().length?`<h3 style="font-size:26px;margin:22px 0 4px">Soups you said you'd like to try</h3><div class="rgrid" style="margin-top:10px">${wantIds().slice(0,6).map(id=>recipeCard(soupById(id))).join('')}</div><p class="small mute">More in the <a href="#recipes">recipe box</a>.</p>`:`<p>Want to cook one? The <a href="#recipes">recipe box</a> has recipe searches for every soup, starting with Serious Eats and NYT Cooking.</p>`}
+  <div class="btns"><a class="btn" href="#results">See the results</a>${L.length?'<button class="btn ghost" id="more">Rate 20 more</button>':''}${E>=4?'<button class="btn ghost" id="morebw">Compare more soups</button>':''}</div></div>`;
+  const m=$('#more');if(m)m.onclick=()=>{S.me.rs=rated();S.me.ri=0;S.extra='rate';saveMe();renderSurvey()};
+  const b=$('#morebw');if(b)b.onclick=()=>{S.extra='bw';S.bwQ=[];renderSurvey()};
+}
+
+/* ---------- statistics ---------- */
+const M={
+  likeAdj:{l:'Liking (adjusted for rater tendencies)',lo:'less liked',hi:'more liked',f:sgn,dom:[-3,3]},
+  like:{l:'Liking (raw average)',lo:'less liked',hi:'more liked',f:sgn,dom:[-3,3]},
+  trial:{l:'Share who have eaten it',lo:'fewer have eaten it',hi:'more have eaten it',f:pct,dom:[0,1]},
+  aware:{l:'Share who have heard of it',lo:'less known',hi:'better known',f:pct,dom:[0,1]},
+  curious:{l:'Interest in trying (non-eaters)',lo:'less curiosity',hi:'more curiosity',f:pct,dom:[0,1]},
+  divisive:{l:'Divisiveness',lo:'consensus',hi:'divisive',f:v=>v.toFixed(2),dom:null},
+  effort:{l:'Effort to make (from typical recipes)',lo:'low effort',hi:'high effort',f:v=>v.toFixed(1),dom:[1,5]},
+  bw:{l:'Best–worst win chance',lo:'picked least more',hi:'picked most more',f:pct,dom:[0,1]},
+  bwc:{l:'Best–worst count score',lo:'picked least more',hi:'picked most more',f:sgn,dom:[-1,1]},
+  under:{l:'Underrated index',lo:'overrated',hi:'underrated',f:sgn,dom:null}
+};
+const PRESETS=[
+  {k:'gems',l:'Hidden gems',x:'trial',y:'likeAdj',q:['Hidden gems','Crowd favorites','Little known, little loved','Familiar, less loved'],cap:'Top left: loved by the people who have had it, but few have.'},
+  {k:'orig',l:'The original matrix',x:'under',y:'effort',q:['Overrated, high effort','Underrated, worth the work','Overrated, low effort','Underrated and easy'],cap:'The chart that started this, rebuilt from survey answers and typical recipe times.'},
+  {k:'div',l:'Love it or hate it',x:'likeAdj',y:'divisive',q:['Polarizing, less liked','Loved, but polarizing','Broad agreement, less liked','Broadly loved'],cap:'Higher up means people disagree more about the soup.'},
+  {k:'val',l:'Ratings vs. best–worst',x:'likeAdj',y:'bw',q:null,cap:'If ratings and best–worst choices agree, soups fall along a rising diagonal.'},
+  {k:'cur',l:'Curiosity',x:'aware',y:'curious',q:['Unknown but intriguing','Known and wanted','Unknown, low interest','Known, not tempting'],cap:'Interest comes only from people who haven’t eaten the soup.'}
+];
+const R={preset:'gems',x:'trial',y:'likeAdj',minN:3,lb:'likeAdj'};
+
+function allDocs(){
+  if(S.sim)return simData();
+  const out=[];
+  for(const[u,d]of Object.entries(S.all)){if(u===S.uid||!d||d.v!==2||(d.ep||0)!==S.epoch)continue;out.push({u,...d})}
+  if(S.me)out.push({u:S.uid||'me',...S.me});
+  return out;
+}
+function flagsOf(r){
+  const f=[],ls=Object.values(r.a||{}).filter(x=>typeof x.l==='number').sort((a,b)=>(a.p||0)-(b.p||0)).map(x=>x.l);
+  let run=1,mx=ls.length?1:0;for(let i=1;i<ls.length;i++){run=ls[i]===ls[i-1]?run+1:1;mx=Math.max(mx,run)}
+  if(mx>=10)f.push('same liking rating 10+ times in a row');
+  const sp=(r.sp||[]).filter(x=>Array.isArray(x)),n=sp.reduce((a,x)=>a+x[0],0),ms=sp.reduce((a,x)=>a+x[1],0);
+  if(n>=24&&ms/n<800)f.push('under 0.8 seconds per checklist soup');
+  return f;
+}
+function responses(){
+  return allDocs().filter(r=>{
+    if(!S.incFlag&&flagsOf(r).length)return false;
+    if(S.filter==='all')return true;
+    const[k,v]=S.filter.split(':');
+    if(k==='dg')return v==='veg'?isVeg(r):eatsMeat(r);
+    if(k==='diet')return Array.isArray(r.prof?.diet)&&r.prof.diet.includes(+v);
+    return r.prof&&r.prof[k]===+v;
+  });
+}
+function compute(minN){
+  const resp=responses(),soups=soupsAll(),ids=new Set(soups.map(s=>s.id));
+  const raw={};for(const s of soups)raw[s.id]={seen:0,eat:0,heard:0,L:[],A:[],I:[],best:0,worst:0,app:0};
+  const rm={},G=[];
+  for(const r of resp){const ls=Object.entries(r.a||{}).filter(([id,x])=>r.scr?.[id]===1&&typeof x.l==='number').map(([,x])=>x.l);if(ls.length>=5)rm[r.u]=mean(ls);G.push(...ls)}
+  const gm=G.length?mean(G):0;
+  let nRatings=0,nSets=0,nScr=0,nDone=0;
+  const pos=[[1,10],[11,20],[21,40],[41,1e9]].map(([a,b])=>({a,b,L:[]})),dirs=[[],[]],thirds=[[0,0],[0,0],[0,0]],mostPos=[0,0,0,0];
+  for(const r of resp){
+    const sc=r.scr||{},keys=(r.sorder||[]).filter(id=>sc[id]);
+    if(Object.keys(sc).length&&(r.sorder||[]).filter(id=>ids.has(id)).every(id=>sc[id]))nScr++;
+    if(r.prof)nDone++;
+    keys.forEach((id,i)=>{const t=Math.min(2,Math.floor(i/keys.length*3));thirds[t][1]++;if(sc[id]===1)thirds[t][0]++});
+    for(const[id,v]of Object.entries(sc)){if(!ids.has(id))continue;const d=raw[id];d.seen++;if(v===1)d.eat++;if(v===2)d.heard++}
+    for(const[id,x]of Object.entries(r.a||{})){
+      if(!ids.has(id)||x.x)continue;const d=raw[id];
+      if(sc[id]===1&&typeof x.l==='number'&&x.l>=-3&&x.l<=3){nRatings++;d.L.push(x.l);d.A.push(rm[r.u]!=null?x.l-rm[r.u]+gm:x.l);const b=pos.find(p=>x.p>=p.a&&x.p<=p.b);if(b)b.L.push(x.l);dirs[r.dir?1:0].push(x.l)}
+      if(sc[id]!==1&&typeof x.i==='number'&&x.i>=1&&x.i<=5){nRatings++;d.I.push(x.i)}
+    }
+  }
+  /* best-worst: Bradley-Terry on implied pairs */
+  const W={},N={},cmp={};
+  const addPair=(w,l)=>{const k=w<l?w+'|'+l:l+'|'+w;N[k]=(N[k]||0)+1;W[w]=(W[w]||0)+1;cmp[w]=(cmp[w]||0)+1;cmp[l]=(cmp[l]||0)+1};
+  for(const r of resp)for(const b of(r.bw||[])){
+    const[set,m,w]=b;if(!Array.isArray(set)||set.length!==4||!set.includes(m)||!set.includes(w)||m===w||!set.every(id=>ids.has(id)))continue;
+    nSets++;mostPos[set.indexOf(m)]++;
+    for(const id of set){raw[id].app++}raw[m].best++;raw[w].worst++;
+    for(const id of set)if(id!==m)addPair(m,id);
+    for(const id of set)if(id!==m&&id!==w)addPair(id,w);
+  }
+  const P={};for(const id of Object.keys(cmp))P[id]=1;
+  const keys=Object.keys(N).map(k=>[...k.split('|'),N[k]]);
+  for(let it=0;it<150;it++){
+    const den={};for(const id in P)den[id]=2/(P[id]+1);
+    for(const[a,b,n]of keys){const v=n/(P[a]+P[b]);den[a]+=v;den[b]+=v}
+    for(const id in P)P[id]=((W[id]||0)+1)/den[id];
+  }
+  const lg=Object.values(P).map(Math.log),gmP=lg.length?Math.exp(mean(lg)):1;
+  const st={};
+  for(const s of soups){
+    const d=raw[s.id],o={raw:d};
+    if(d.L.length>=minN){o.like=mci(d.L);o.likeAdj=mci(d.A);if(d.L.length>=Math.max(3,minN))o.divisive={v:sd(d.L),n:d.L.length}}
+    if(d.seen>=minN){o.trial=wilson(d.eat,d.seen);o.aware=wilson(d.eat+d.heard,d.seen)}
+    if(d.I.length>=minN)o.curious=wilson(d.I.filter(v=>v>=4).length,d.I.length);
+    if(EFF[s.id])o.effort={v:effIndex(EFF[s.id]),n:1};
+    if(d.app>=minN){const p=P[s.id]/gmP;o.bw={v:p/(p+1),n:d.app};o.bwc={v:(d.best-d.worst)/d.app,n:d.app}}
+    st[s.id]=o;
+  }
+  const both=soups.filter(s=>st[s.id].likeAdj&&st[s.id].trial);
+  if(both.length>=3){const lv=both.map(s=>st[s.id].likeAdj.v),tv=both.map(s=>st[s.id].trial.v),ml=mean(lv),sl=sd(lv)||1,mt=mean(tv),stt=sd(tv)||1;for(const s of both)st[s.id].under={v:(st[s.id].likeAdj.v-ml)/sl-(st[s.id].trial.v-mt)/stt,n:st[s.id].likeAdj.n}}
+  const all=allDocs(),flagged=all.filter(r=>flagsOf(r).length);
+  return{st,soups,people:resp.length,nScr,nDone,nRatings,nSets,pos,dirs,thirds,mostPos,flagged,allN:all.length};
+}
+
+/* simulated preview data, seeded so it stays stable */
+let SIM=null,SIMK='';
+function simData(){
+  const key=visIds().join();if(SIM&&SIMK===key)return SIM;SIMK=key;
+  let seed=20261216;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const nrm=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.283*rnd());
+  const famous=new Set('ramen pho french-onion chicken-noodle tomato minestrone clam-chowder chili miso wonton egg-drop broccoli-cheddar lentil split-pea potato-leek vegetable gazpacho tortilla hot-and-sour pumpkin cream-of-mushroom italian-wedding matzo-ball tom-yum potato beef-barley corn-chowder gumbo zuppa-toscana black-bean pozole goulash borscht lobster-bisque tom-kha-gai laksa kimchi-jjigae navy-bean menudo birria cauliflower red-pepper'.split(' '));
+  const soups=soupsAll(),lat={};
+  for(const s of soups){const f=famous.has(s.id);lat[s.id]={t:f?.45+rnd()*.45:.04+rnd()*.3,a:f?.9:.2+rnd()*.5,m:.4+nrm()*.8+(f?0:.2),sd:.6+rnd()*1.1,c:rnd()}}
+  const out=[];
+  for(let r=0;r<180;r++){
+    const g=nrm()*.5,sorder=soups.map(s=>s.id).sort(()=>rnd()-.5),scr={},a={};
+    for(const id of sorder){const L=lat[id];scr[id]=rnd()<L.t?1:rnd()<L.a?2:3}
+    const straight=r%37===5,E=sorder.filter(id=>scr[id]===1),NE=sorder.filter(id=>scr[id]!==1);let p=0;
+    for(const id of E.slice(0,15+Math.floor(rnd()*20))){const L=lat[id];a[id]={l:straight?3:Math.max(-3,Math.min(3,Math.round(L.m+g+nrm()*L.sd))),p:++p}}
+    for(const id of NE.slice(0,5)){a[id]={i:Math.max(1,Math.min(5,Math.round(1+lat[id].c*4+nrm()))),p:++p}}
+    const bw=[];
+    for(let k=0;k<6&&E.length>=4;k++){const set=E.slice().sort(()=>rnd()-.5).slice(0,4),sc=set.map(id=>[id,lat[id].m+nrm()*.9]).sort((x,y)=>y[1]-x[1]);bw.push([set,sc[0][0],sc[3][0]])}
+    out.push({u:'sim'+r,v:2,dir:r%2,sorder,scr,a,bw,sp:[[sorder.length,sorder.length*(r%53===7?500:2200)]],prof:{reg:Math.floor(rnd()*15),age:Math.floor(rnd()*7),freq:Math.floor(rnd()*6),diet:(x=>x<.62?[0]:x<.72?[1]:x<.76?[2]:x<.81?[3]:x<.86?[4]:x<.9?[7]:x<.95?[4,6]:[10])(rnd())}});
+  }
+  return SIM=out;
+}
+
+/* ---------- results ---------- */
+const unlocked=()=>S.owner||(S.me&&S.me.prof);
+function filterOpts(){
+  let h=`<option value="all">Everyone</option>`;
+  h+=`<optgroup label="Diet"><option value="dg:meat"${S.filter==='dg:meat'?' selected':''}>Eats meat (not vegetarian, vegan or pescatarian)</option><option value="dg:veg"${S.filter==='dg:veg'?' selected':''}>Vegetarian or vegan</option>${PROF.diet.o.map((t,i)=>i===10?'':`<option value="diet:${i}"${S.filter==='diet:'+i?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`;
+  for(const[k,lab]of[['reg','Grew up in'],['age','Age'],['freq','Eats soup']])h+=`<optgroup label="${lab}">${PROF[k].o.map((t,i)=>`<option value="${k}:${i}"${S.filter===k+':'+i?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`;
+  return h;
+}
+function renderResults(){
+  const el=$('#v-results');const w=waiting();if(w){el.innerHTML=w;return}
+  if(!unlocked()&&!S.sim){
+    el.innerHTML=`<div class="card narrow"><h2>Results unlock when you finish</h2><p>So the crowd's answers can't shape yours, combined results stay hidden until you've finished all four steps of the survey.</p><div class="btns"><a class="btn" href="#survey">${S.me?'Keep going':'Start the survey'}</a>${S.backend!=='supabase'?'<button class="btn ghost" id="simprev">Preview with simulated data</button>':''}</div></div>`;
+    const sp=$('#simprev');if(sp)sp.onclick=()=>{S.sim=true;renderResults()};return;
+  }
+  const C=compute(R.minN),pr=PRESETS.find(p=>p.k===R.preset);
+  const ranked=C.soups.filter(s=>C.st[s.id].likeAdj).sort((a,b)=>C.st[b.id].likeAdj.v-C.st[a.id].likeAdj.v),top=ranked[0];
+  const opt=sel=>Object.entries(M).map(([k,m])=>`<option value="${k}"${k===sel?' selected':''}>${esc(m.l)}</option>`).join('');
+  const canReset=(S.owner&&S.mode==='shared')||S.mode==='local';
+  el.innerHTML=`<div class="rhead"><h2>${S.sim?'Simulated preview: ':''}${top?`Most liked so far: ${esc(top.n)}`:'Waiting for enough answers'}</h2>
+    <div class="figs"><div><b>${C.people}</b>people</div><div><b>${C.nRatings}</b>ratings</div><div><b>${C.nSets}</b>best–worst sets</div></div></div>
+  <p class="small" id="basis" style="margin:0 0 14px">${S.sim?'Simulated responses, for preview only. ':''}Based on <b>${C.people}</b> ${C.people===1?'person':'people'}${S.filter!=='all'?` in the selected group`:''}: ${C.nDone} finished the survey and ${C.people-C.nDone} ${C.people-C.nDone===1?'is':'are'} still in progress. Partial answers count toward each soup's numbers.${C.flagged.length&&!S.incFlag?` ${C.flagged.length} flagged ${C.flagged.length===1?'respondent is':'respondents are'} left out.`:''} ${S.sim?'':`Live: updates as answers arrive (last checked ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}).`}</p>
+  <div class="ctrls"><label>Who answered<select id="flt">${filterOpts()}</select></label><label class="chk"><input type="checkbox" id="incf" ${S.incFlag?'checked':''}>Include flagged respondents (${C.flagged.length})</label>${S.backend!=='supabase'||S.owner?`<label class="chk"><input type="checkbox" id="sim" ${S.sim?'checked':''}>Show simulated data</label>`:''}</div>
+  <div class="chips" role="group" aria-label="Chart presets">${PRESETS.map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${R.preset===p.k}">${esc(p.l)}</button>`).join('')}</div>
+  <div class="ctrls"><label>Across<select id="sx">${opt(R.x)}</select></label><label>Up<select id="sy">${opt(R.y)}</select></label><label>Minimum responses<input type="number" id="mn" min="1" max="100" value="${R.minN}" style="width:6em"></label></div>
+  <div class="chartbox">${S.sim?'<span class="stamp">Simulated data, preview only</span>':''}<svg id="chart" role="img" aria-label="Soup chart"></svg></div>
+  <p class="cap" id="cap"></p>
+  <div class="cols"><div><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="rows"></div><p class="cap" id="few"></p></div>
+  <div><h3>Response tracker</h3><div id="trk"></div><h3 style="margin-top:20px">Data quality</h3><div id="dq"></div></div></div>
+  ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p></div>`:''}`;
+  for(const b of el.querySelectorAll('[data-p]'))b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.p);R.preset=p.k;R.x=p.x;R.y=p.y;R.lb=p.y;renderResults()};
+  $('#sx').onchange=e=>{R.x=e.target.value;R.preset=null;renderResults()};
+  $('#sy').onchange=e=>{R.y=e.target.value;R.preset=null;renderResults()};
+  $('#mn').onchange=e=>{R.minN=Math.max(1,Math.min(100,+e.target.value||1));renderResults()};
+  const sm=$('#sim');if(sm)sm.onchange=e=>{S.sim=e.target.checked;renderResults()};
+  $('#flt').onchange=e=>{S.filter=e.target.value;renderResults()};
+  $('#incf').onchange=e=>{S.incFlag=e.target.checked;renderResults()};
+  $('#lb').onchange=e=>{R.lb=e.target.value;drawRows(C)};
+  $('#cap').textContent=(pr?pr.cap+' ':'')+`Axes cross at the median soup. Showing soups with at least ${R.minN} relevant response${R.minN===1?'':'s'}. Tap a soup for details.`;
+  drawRows(C);drawTracker(C);drawDQ(C);
+  const c1=$('#csv1');if(c1){c1.onclick=()=>copy(csvResp());$('#csv2').onclick=()=>copy(csvBW())}
+  const rs=$('#reset');if(rs)rs.onclick=askReset;
+  const svg=$('#chart');if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(()=>drawChart(C,pr));S.ro.observe(svg);
+}
+function drawChart(C,pr){
+  const svg=$('#chart');if(!svg)return;const W=svg.clientWidth||600,H=Math.round(W<520?Math.max(360,W*1.18):Math.max(380,Math.min(W*.92,700)));svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const xs=R.x,ys=R.y,pts=C.soups.filter(s=>C.st[s.id][xs]&&C.st[s.id][ys]).map(s=>({s,x:C.st[s.id][xs].v,y:C.st[s.id][ys].v}));
+  if(xs===ys||pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">${xs===ys?'Choose two different measures.':'Not enough responses yet for these measures.'}</text>`;return}
+  const pad=W<500?16:24,padT=34,padB=58;
+  const ext=a=>{let lo=Math.min(...a),hi=Math.max(...a);if(hi-lo<1e-6){lo-=.5;hi+=.5}const m=(hi-lo)*.08;return[lo-m,hi+m]};
+  const[x0,x1]=ext(pts.map(p=>p.x)),[y0,y1]=ext(pts.map(p=>p.y));
+  const X=v=>pad+(v-x0)/(x1-x0)*(W-2*pad),Y=v=>H-padB-(v-y0)/(y1-y0)*(H-padT-padB);
+  const mx=X(median(pts.map(p=>p.x))),my=Y(median(pts.map(p=>p.y)));
+  const mX=M[xs],mY=M[ys],fs=W<520?10:13,r=W<520?5.5:Math.max(7,Math.min(15,W/58)),cut=W<520?16:22;
+  let g=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  g+=`<line x1="${pad-8}" y1="${my}" x2="${W-pad+8}" y2="${my}" stroke="var(--ink)" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/><line x1="${mx}" y1="${padT-14}" x2="${mx}" y2="${H-padB+10}" stroke="var(--ink)" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+  const lab=(x,y,t,a,c)=>`<text class="ax" x="${x}" y="${y}" text-anchor="${a}" font-size="${fs+6}" fill="${c}">${esc(t)}</text>`;
+  g+=lab(pad-4,H-6,'← '+mX.lo,'start','var(--red)')+lab(W-pad+4,H-6,mX.hi+' →','end','var(--red)')+lab(mx+8,padT-12,mY.hi,'start','var(--teal)')+lab(mx+8,H-padB+24,mY.lo,'start','var(--teal)');
+  if(pr&&pr.q&&W>420){const q=pr.q,o=`fill="var(--mute)" font-size="${fs}"`;g+=`<text x="${pad+4}" y="${padT+6}" ${o}>${esc(q[0])}</text><text x="${W-pad-4}" y="${padT+6}" text-anchor="end" ${o}>${esc(q[1])}</text><text x="${pad+4}" y="${H-padB-6}" ${o}>${esc(q[2])}</text><text x="${W-pad-4}" y="${H-padB-6}" text-anchor="end" ${o}>${esc(q[3])}</text>`}
+  const boxes=pts.map(p=>({x:X(p.x)-r,y:Y(p.y)-r,w:2*r,h:2*r}));
+  const hit=b=>boxes.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y)||b.x<2||b.x+b.w>W-2||b.y<2||b.y+b.h>H-2;
+  const labels=[];
+  for(const p of pts.slice().sort((a,b)=>C.st[b.s.id].raw.seen-C.st[a.s.id].raw.seen)){const cx=X(p.x),cy=Y(p.y),t=p.s.n.length>cut?p.s.n.slice(0,cut-1)+'…':p.s.n,tw=t.length*fs*.56,th=fs+2;
+    for(const[dx,dy,an]of[[0,r+fs+1,'middle'],[0,-r-4,'middle'],[r+4,fs*.35,'start'],[-r-4,fs*.35,'end']]){const bx=an==='middle'?cx+dx-tw/2:an==='start'?cx+dx:cx+dx-tw,b={x:bx,y:cy+dy-fs,w:tw,h:th};if(!hit(b)){boxes.push(b);labels.push(`<text x="${cx+dx}" y="${cy+dy}" text-anchor="${an}" font-size="${fs}" fill="var(--ink)" pointer-events="none">${esc(t)}</text>`);break}}}
+  for(const p of pts){const cx=X(p.x).toFixed(1),cy=Y(p.y).toFixed(1),s=p.s,ph=PHOTOS[s.id];
+    g+=`<g class="pt" tabindex="0" role="button" data-id="${esc(s.id)}" aria-label="${esc(s.n)}: ${esc(mX.l)} ${esc(mX.f(p.x))}, ${esc(mY.l)} ${esc(mY.f(p.y))}"><title>${esc(s.n)}</title>`+
+    (ph?`<clipPath id="c-${esc(s.id)}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${esc(ph.src)}" x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c-${esc(s.id)})"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--rim)"/><circle cx="${cx}" cy="${cy}" r="${r*.74}" fill="${col(s)}"/>`)+
+    `<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--red)" stroke-width="1.2"/></g>`}
+  svg.innerHTML=g+labels.join('');
+  for(const n of svg.querySelectorAll('.pt')){n.onclick=()=>openDetail(n.dataset.id,C);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(n.dataset.id,C)}}}
+}
+function rankRanges(list,k,C){
+  const o=list.map(s=>C.st[s.id][k]),out={};
+  list.forEach((s,i)=>{const a=o[i];if(a.lo==null){out[s.id]=String(i+1);return}let b=1,w=0;for(const x of o){if(x.lo>a.hi)b++;if(x.hi>=a.lo)w++}out[s.id]=b===w?String(b):`${b}–${w}`});
+  return out;
+}
+function drawRows(C){
+  const k=R.lb,m=M[k],list=C.soups.filter(s=>C.st[s.id][k]).sort((a,b)=>C.st[b.id][k].v-C.st[a.id][k].v);
+  const vals=list.flatMap(s=>{const o=C.st[s.id][k];return[o.v,o.lo??o.v,o.hi??o.v]});
+  const dom=m.dom||[Math.min(0,...vals),Math.max(...vals,.01)],P=v=>Math.max(0,Math.min(100,(v-dom[0])/(dom[1]-dom[0])*100)),rr=rankRanges(list,k,C);
+  $('#rows').innerHTML=list.length?list.map(s=>{const o=C.st[s.id][k];return `<button class="row" data-id="${esc(s.id)}"><span class="rk">${esc(rr[s.id])}</span><span class="nm">${esc(s.n)}</span><span class="track">${dom[0]<0&&dom[1]>0?`<i class="zero" style="left:${P(0)}%"></i>`:''}${o.lo!=null?`<i class="ci" style="left:${P(o.lo)}%;width:${P(o.hi)-P(o.lo)}%"></i>`:''}<i class="dot" style="left:${P(o.v)}%"></i></span><span class="val">${esc(m.f(o.v))}</span></button>`}).join(''):`<p class="mute">No soup has enough responses for this measure yet.</p>`;
+  const few=C.soups.length-list.length;
+  $('#few').textContent=`Left column: rank, or the range of ranks a soup could hold given its 95% confidence interval. Lines show those intervals.${few?` ${few} soup${few===1?'':'s'} not shown: fewer than ${R.minN} responses for this measure.`:''}`;
+  for(const b of document.querySelectorAll('#rows .row'))b.onclick=()=>openDetail(b.dataset.id,C);
+}
+function hbar(label,v,max,txt,red,mark){return `<div class="hb"><span>${esc(label)}</span><span class="t"><i class="${red?'r':''}" style="width:${max?Math.max(0,Math.min(100,v/max*100)):0}%"></i>${mark!=null?`<s style="left:${mark}%"></s>`:''}</span><span class="v">${esc(txt)}</span></div>`}
+function drawTracker(C){
+  const n=C.nScr,Ln=C.soups.map(s=>C.st[s.id].raw.L.length),tot=C.soups.length;
+  const k30=Ln.filter(x=>x>=30).length,k100=Ln.filter(x=>x>=100).length;
+  const stage=n<50?'pilot stage':n<300?'past pilot size':n<1000?'enough to report soups in broad tiers':'enough for fairly stable rankings';
+  $('#trk').innerHTML=`<div class="blk"><h4>People who finished the checklist: ${n} (${stage})</h4><div class="hbars">${hbar('Pilot: 50',Math.min(n,50),50,`${Math.min(n,50)}/50`)}${hbar('Report in tiers: 300',Math.min(n,300),300,`${Math.min(n,300)}/300`)}${hbar('Stable ranks: 1,000',Math.min(n,1000),1000,`${Math.min(n,1000)}/1,000`)}</div></div>
+  <div class="blk"><h4>Liking ratings per soup</h4><div class="hbars">${hbar('30+ ratings (±0.5)',k30,tot,`${k30}/${tot}`)}${hbar('100+ ratings (±0.3)',k100,tot,`${k100}/${tot}`)}</div><p class="cap">Median ${median(Ln)} ratings per soup. Fewest: ${esc(C.soups.slice().sort((a,b)=>C.st[a.id].raw.L.length-C.st[b.id].raw.L.length).slice(0,3).map(s=>s.n).join(', '))}.</p></div>`;
+}
+function drawDQ(C){
+  const lm=a=>a.length?mean(a):null;
+  const rows=C.pos.filter(p=>p.L.length).map(p=>hbar(p.b>1e8?`Ratings ${p.a}+`:`Ratings ${p.a}–${p.b}`,lm(p.L)+3,6,`${sgn(lm(p.L))} (${p.L.length})`)).join('');
+  const dr=C.dirs.map((d,i)=>d.length?hbar(i?'Positive end first':'Negative end first',lm(d)+3,6,`${sgn(lm(d))} (${d.length})`):'').join('');
+  const th=C.thirds.map((t,i)=>t[1]?hbar(['First third','Middle third','Last third'][i],t[0],t[1],pct(t[0]/t[1])):'').join('');
+  const ms=C.mostPos.reduce((a,b)=>a+b,0);
+  const fl=C.flagged.length?`<p class="small" style="margin:0">${C.flagged.length} of ${C.allN} respondent${C.allN===1?'':'s'} flagged${S.incFlag?' (included)':' and left out'}: ${esc([...new Set(C.flagged.flatMap(flagsOf))].join('; '))}.</p>`:'<p class="small mute" style="margin:0">No respondents flagged.</p>';
+  $('#dq').innerHTML=`<div class="blk"><h4>Quality flags</h4>${fl}</div>
+  <div class="blk"><h4>Checklist: share marked "Have eaten" by position</h4><div class="hbars">${th||'<p class="mute small">No checklist answers yet.</p>'}</div><p class="cap">A drop in the last third would suggest people skimming a long list.</p></div>
+  <div class="blk"><h4>Average liking by rating position</h4><div class="hbars">${rows||'<p class="mute small">No ratings yet.</p>'}</div><p class="cap">Roughly equal averages suggest little fatigue or drift.</p></div>
+  <div class="blk"><h4>Average liking by scale direction</h4><div class="hbars">${dr||'<p class="mute small">No ratings yet.</p>'}</div></div>
+  <div class="blk"><h4>Best–worst: "Most" picks by row</h4>${ms?`<div class="hbars">${C.mostPos.map((c,i)=>hbar(`Row ${i+1}`,c,ms,pct(c/ms),Math.abs(c/ms-.25)>.07,25)).join('')}</div><p class="cap">Each row should get about 25% (the line).</p>`:'<p class="mute small">No sets yet.</p>'}</div>`;
+}
+function openDetail(id,C){
+  const s=soupById(id),o=C.st[id],d=o.raw,dlg=$('#detail');if(!s)return;
+  const L=[-3,-2,-1,0,1,2,3].map(v=>d.L.filter(x=>x===v).length),Lm=Math.max(1,...L),I=[1,2,3,4,5].map(v=>d.I.filter(x=>x===v).length),Im=Math.max(1,...I),t2=d.L.filter(x=>x>=2).length,p=PHOTOS[id];
+  dlg.innerHTML=`<button class="x" aria-label="Close">×</button><div class="dt"><div class="head"><div class="bowl">${bowl(s)}</div><div><h2>${esc(s.n)}</h2><span class="org">${esc(s.o)}</span><p class="small" style="margin:6px 0 0">${esc(s.d)}</p>${p?`<p class="credit">Photo: ${esc(p.by)}, ${esc(p.lic)}</p>`:''}</div></div>
+  ${d.seen?`<div class="blk"><h4>From awareness to liking (${d.seen} people)</h4><div class="hbars">${hbar('Heard of it',d.eat+d.heard,d.seen,pct((d.eat+d.heard)/d.seen))}${hbar('Have eaten it',d.eat,d.seen,pct(d.eat/d.seen))}${hbar('Like it moderately or very much',t2,d.seen,pct(t2/d.seen))}</div><p class="cap">The last bar counts only people who rated it, so it understates liking among eaters who weren't asked.</p></div>`:'<p class="mute">No responses yet.</p>'}
+  ${d.L.length?`<div class="blk"><h4>Liking among people who have eaten it (${d.L.length})</h4><div class="hbars">${QL.slice().reverse().map(([v,t],i)=>hbar(t,L[i],Lm,String(L[i]),v<0)).join('')}</div><p class="cap">Average ${sgn(mean(d.L))}${o.likeAdj?`, adjusted ${sgn(o.likeAdj.v)}`:''}${d.L.length>2?`, divisiveness ${sd(d.L).toFixed(2)}`:''}.</p></div>`:''}
+  ${d.I.length?`<div class="blk"><h4>Interest in trying, among people who haven't eaten it (${d.I.length})</h4><div class="hbars">${QI.slice().reverse().map(([v,t],i)=>hbar(t,I[i],Im,String(I[i]))).join('')}</div></div>`:''}
+  ${d.app?`<div class="blk"><h4>Best and worst</h4><p style="margin:0">In ${d.app} set${d.app===1?'':'s'}: picked most ${d.best} time${d.best===1?'':'s'}, least ${d.worst}.${o.bw?` Estimated win chance against a typical soup: ${pct(o.bw.v)}.`:''}</p></div>`:''}
+  ${EFF[id]?`<div class="blk"><h4>Effort to make</h4><p style="margin:0">A typical traditional from-scratch recipe takes ${fmtTime(EFF[id].m)}, with ${HANDS[EFF[id].h-1]}. Effort score ${effIndex(EFF[id]).toFixed(1)} on a 1 to 5 scale.</p></div>`:''}
+  <div class="blk"><h4>Make it yourself</h4><div class="rlinks">${recipeLinks(s)}</div></div>
+  ${S.owner&&!S.sim&&S.mode==='shared'?`<div class="btns"><button class="btn ghost" id="hidesoup">Hide this soup from the census</button></div>`:''}</div>`;
+  dlg.querySelector('.x').onclick=()=>dlg.close();
+  const hb=$('#hidesoup');if(hb)hb.onclick=async()=>{await modSet(id,'hidden');dlg.close()};
+  dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+}
+async function copy(t){
+  const m=$('#toolmsg');
+  try{await navigator.clipboard.writeText(t);m.textContent='Copied. Paste it into a spreadsheet.'}
+  catch(e){m.textContent='Copy was blocked. Select the text below and copy it.';const ta=document.createElement('textarea');ta.style.cssText='width:100%;margin-top:8px';ta.rows=6;ta.value=t;m.appendChild(ta)}
+}
+const csvq=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+function rids(){const m={};let i=0;for(const r of allDocs())m[r.u]='R'+String(++i).padStart(3,'0');return m}
+function csvResp(){const id=rids(),L=['respondent,soup,checklist,liking,interest,rating_position,scale_positive_first,grew_up,age,soup_frequency,diet,flagged'],lab={1:'have eaten',2:'heard of',3:'not heard of'};
+  for(const r of allDocs()){const pf=r.prof||{},fl=flagsOf(r).length?1:0;for(const[s,v]of Object.entries(r.scr||{})){const x=(r.a||{})[s]||{};L.push([id[r.u],csvq(soupById(s)?.n||s),lab[v]||'',x.l??'',x.i??'',x.p??'',r.dir??'',csvq(PROF.reg.o[pf.reg]??''),csvq(PROF.age.o[pf.age]??''),csvq(PROF.freq.o[pf.freq]??''),csvq((pf.diet||[]).map(i=>PROF.diet.o[i]).join('; ')),fl].join(','))}}return L.join('\n')}
+function csvBW(){const id=rids(),n=x=>csvq(soupById(x)?.n||x),L=['respondent,soup_1,soup_2,soup_3,soup_4,most,least'];for(const r of allDocs())for(const b of(r.bw||[]))if(Array.isArray(b[0]))L.push([id[r.u],...b[0].map(n),n(b[1]),n(b[2])].join(','));return L.join('\n')}
+
+/* ---------- reset (organizer) ---------- */
+function askReset(){
+  const dlg=$('#confirm'),local=S.mode==='local';
+  dlg.innerHTML=`<div class="dt"><h2>Reset all data?</h2><p>${local?'This clears your answers and suggestions in this browser.':'This permanently deletes every response, every suggested soup and every approve or hide decision, for everyone. Anyone in the middle of the survey starts over. It can’t be undone.'}</p><label style="display:grid;gap:6px;font-weight:600">Type RESET to confirm<input type="text" id="rsin" autocomplete="off"></label><div class="btns"><button class="btn" id="rsgo" disabled>Delete everything</button><button class="btn ghost" id="rsno">Cancel</button></div><p class="cap" id="rsmsg" role="status"></p></div>`;
+  $('#rsin').oninput=e=>{$('#rsgo').disabled=e.target.value.trim()!=='RESET'};
+  $('#rsno').onclick=()=>dlg.close();
+  $('#rsgo').onclick=async()=>{$('#rsgo').disabled=true;await doReset(t=>{$('#rsmsg').textContent=t});dlg.close()};
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+}
+async function doReset(say){
+  if(S.mode==='local'){try{localStorage.removeItem(LS);localStorage.removeItem(LS+'.s')}catch(e){}S.sugg={};}
+  else if(S.backend==='supabase'){
+    try{say('Deleting all responses…');const{error}=await S.sb.rpc('admin_reset',{pass:ADMIN.pass});if(error)throw error;S.mod={approved:[],hidden:[]};await S.store.poll()}
+    catch(e){say('The reset didn’t go through. Check the organizer passcode and try again.');await new Promise(r=>setTimeout(r,2500));return}
+  }
+  else{
+    try{
+      say('Starting a fresh census…');
+      await S.db.doc('config/meta').set({epoch:S.epoch+1,at:now()});
+      const rids=Object.keys(S.all),sids=Object.keys(S.sugg);let k=0;
+      for(const id of rids){await S.db.doc('responses/'+id).delete();say(`Deleting responses: ${++k} of ${rids.length}`)}
+      for(const id of sids)await S.db.doc('suggestions/'+id).delete();
+      await S.db.doc('config/moderation').delete();
+      S.mod={approved:[],hidden:[]};
+    }catch(e){say('Some data couldn’t be deleted. Older answers stay hidden because they belong to the previous round; try again to remove them.');await new Promise(r=>setTimeout(r,2500))}
+  }
+  S.me=null;S.cur=null;S.started=false;S.extra=null;S.scrPage=null;S.pageKey=null;S.profSel=null;S.sim=false;
+  status('All data was reset.');route();
+}
+
+/* ---------- recipe box ---------- */
+function recipeCard(s){if(!s)return'';const e=EFF[s.id];return `<div class="rc"><span class="thumb">${bowl(s)}</span><div><b>${esc(s.n)}</b>${wantIds().includes(s.id)?'<span class="tag">Want to try</span>':''}<br><span class="org">${esc(s.o||'')}</span></div><p class="desc" style="grid-column:2">${esc(s.d)}</p>${e?`<p class="meta">Typical from-scratch recipe: ${fmtTime(e.m)}, ${HANDS[e.h-1]}.</p>`:''}<div class="rlinks">${recipeLinks(s)}</div></div>`}
+const RB={q:'',eff:'all',sort:'az',want:false};
+function renderRecipes(){
+  const el=$('#v-recipes');
+  if(!el.dataset.built){
+    el.dataset.built='1';
+    el.innerHTML=`<h2>Recipe box</h2><p class="mute" style="max-width:62ch">Every soup in the census, with a quick way to find a recipe. The first button searches Serious Eats and NYT Cooking (NYT Cooking needs a subscription for full recipes). Less common soups may not be on either site, so "All recipe sites" searches the whole web. Links open in a new tab.</p>
+    <div class="rbar"><label>Search<input type="search" id="rq" placeholder="Soup, country or ingredient" autocomplete="off"></label>
+    <label>Time to make<select id="reff"><option value="all">Any</option><option value="1">Under an hour</option><option value="2">1 to 3 hours</option><option value="3">Over 3 hours</option></select></label>
+    <label>Sort<select id="rsort"><option value="az">A to Z</option><option value="easy">Least effort first</option><option value="hard">Most effort first</option></select></label>
+    <label class="chk hide" id="rwantl"><input type="checkbox" id="rwant">Only soups I want to try</label></div>
+    <p class="small mute" id="rcount"></p><div class="rgrid" id="rgrid"></div>`;
+    $('#rq').oninput=e=>{RB.q=e.target.value;drawRecipes()};
+    $('#reff').onchange=e=>{RB.eff=e.target.value;drawRecipes()};
+    $('#rsort').onchange=e=>{RB.sort=e.target.value;drawRecipes()};
+    $('#rwant').onchange=e=>{RB.want=e.target.checked;drawRecipes()};
+  }
+  $('#rwantl').classList.toggle('hide',!wantIds().length);
+  drawRecipes();
+}
+function drawRecipes(){
+  const q=RB.q.trim().toLowerCase(),want=new Set(wantIds());
+  let list=soupsAll().filter(s=>!q||(s.n+' '+(s.o||'')+' '+s.d).toLowerCase().includes(q));
+  if(RB.eff!=='all')list=list.filter(s=>{const e=EFF[s.id];if(!e)return false;return RB.eff==='1'?e.m<60:RB.eff==='2'?e.m>=60&&e.m<=180:e.m>180});
+  if(RB.want)list=list.filter(s=>want.has(s.id));
+  const ei=s=>EFF[s.id]?effIndex(EFF[s.id]):99;
+  list.sort(RB.sort==='az'?(a,b)=>a.n.localeCompare(b.n):RB.sort==='easy'?(a,b)=>ei(a)-ei(b):(a,b)=>(ei(b)%99)-(ei(a)%99));
+  $('#rcount').textContent=`${list.length} soup${list.length===1?'':'s'}`;
+  $('#rgrid').innerHTML=list.map(recipeCard).join('')||'<p class="mute">No soups match.</p>';
+}
+
+/* ---------- add a soup ---------- */
+function mySugg(){return(S.sugg[S.uid||'me']?.items||[]).slice()}
+async function saveSugg(items){
+  S.sugg[S.uid||'me']={items,ep:S.epoch};
+  if(S.mode==='local'){try{localStorage.setItem(LS+'.s',JSON.stringify(items))}catch(e){}return true}
+  if(S.mode!=='shared'||!S.suggLoaded)return false;
+  try{await S.db.doc('suggestions/'+S.uid).set({items,ep:S.epoch});return true}catch(e){return false}
+}
+async function modSet(id,what){
+  if(!S.owner||!S.db||!S.modLoaded)return;
+  const m={approved:(S.mod.approved||[]).slice(),hidden:(S.mod.hidden||[]).slice()};
+  if(what==='approved'){m.approved=[...new Set([...m.approved,id])];m.hidden=m.hidden.filter(x=>x!==id)}
+  if(what==='hidden')m.hidden=[...new Set([...m.hidden,id])];
+  if(what==='unhide')m.hidden=m.hidden.filter(x=>x!==id);
+  S.mod=m;try{await S.db.doc('config/moderation').set(m)}catch(e){status('Couldn’t save that change. Try again.')}
+  if(isView('add'))renderAdd();else route();
+}
+function renderAdd(){
+  const el=$('#v-add');const w=waiting();if(w){el.innerHTML=w;return}
+  const us=userSoups(),ap=new Set(S.mod.approved||[]),hid=new Set(S.mod.hidden||[]),me=S.uid||'me',hiddenBase=BASE.filter(s=>hid.has(s.id)),mgr=S.owner&&S.mode==='shared';
+  el.innerHTML=`<div class="add"><div class="card"><h2>Add a soup</h2><p class="mute">Missing one? Suggest it here. It goes straight into your own survey, and joins everyone else's once a second person suggests it or the organizer approves it.</p>
+  <form id="addf"><label>Soup name<input type="text" id="an" maxlength="60" required autocomplete="off"></label>
+  <label>Where it comes from <span>Country, region or cuisine. Optional.</span><input type="text" id="ao" maxlength="60" autocomplete="off"></label>
+  <label>Description <span>What's in it and how it's served, so people who haven't heard of it know what it is. Please keep it neutral (no "delicious" or "bland").</span><textarea id="ad" maxlength="200" required></textarea></label>
+  <div class="btns"><button class="btn" type="submit"${S.mode==='readonly'?' disabled':''}>Add soup</button></div><p class="cap" id="amsg" role="status"></p></form></div>
+  <div><h3 style="font-size:28px;margin-bottom:6px">Suggested soups</h3>${us.length?us.sort((a,b)=>b.t-a.t).map(s=>{const st=hid.has(s.id)?'Hidden':ap.has(s.id)||s.users.size>=2?'In the census':'Waiting for a second suggestion or approval';return `<div class="sug"><div><b>${esc(s.n)}</b> <span class="org">${esc(s.o)}</span><p>${esc(s.d)}</p><span class="small" style="color:${st==='In the census'?'var(--teal)':'var(--mute)'}">${st} · suggested by ${s.users.size}</span></div><div class="acts">${!s.users.has(me)&&!hid.has(s.id)&&S.mode!=='readonly'?`<button class="sbtn" data-also="${esc(s.id)}">Suggest too</button>`:''}${mgr?(ap.has(s.id)?'':`<button class="sbtn" data-ap="${esc(s.id)}">Approve</button>`)+(hid.has(s.id)?`<button class="sbtn" data-un="${esc(s.id)}">Unhide</button>`:`<button class="sbtn" data-hd="${esc(s.id)}">Hide</button>`):''}</div></div>`}).join(''):'<p class="mute">No suggestions yet.</p>'}
+  ${mgr&&hiddenBase.length?`<h3 style="font-size:24px;margin:24px 0 6px">Hidden soups</h3>${hiddenBase.map(s=>`<div class="sug"><div><b>${esc(s.n)}</b></div><div class="acts"><button class="sbtn" data-un="${esc(s.id)}">Unhide</button></div></div>`).join('')}`:''}</div></div>`;
+  $('#addf').onsubmit=async e=>{e.preventDefault();
+    const n=$('#an').value.trim(),o=$('#ao').value.trim(),d=$('#ad').value.trim(),msg=$('#amsg');
+    if(!n||d.length<10){msg.textContent='Please give a name and a description of at least a few words.';return}
+    const sl=slug(n),dup=soupsAll().concat(us).find(s=>slug(s.n)===sl||s.id===sl||s.id==='u-'+sl);
+    if(dup){msg.textContent=`“${dup.n}” is already in the census.`;return}
+    if(S.mode==='shared'&&!S.suggLoaded){msg.textContent='Still loading suggestions. Try again in a moment.';return}
+    const items=mySugg();items.push({id:'u-'+sl,n,o,d,t:now()});
+    if(!await saveSugg(items)){msg.textContent='Couldn’t save the soup. Check your connection and try again.';return}
+    if(S.me){syncOrder();saveMe()}
+    renderAdd();$('#amsg').textContent=`Added ${n}. It's now in your survey.`;
+  };
+  for(const b of el.querySelectorAll('[data-also]'))b.onclick=async()=>{const s=us.find(x=>x.id===b.dataset.also);const items=mySugg();items.push({id:s.id,n:s.n,o:s.o,d:s.d,t:now()});await saveSugg(items);renderAdd()};
+  for(const b of el.querySelectorAll('[data-ap]'))b.onclick=()=>modSet(b.dataset.ap,'approved');
+  for(const b of el.querySelectorAll('[data-hd]'))b.onclick=()=>modSet(b.dataset.hd,'hidden');
+  for(const b of el.querySelectorAll('[data-un]'))b.onclick=()=>modSet(b.dataset.un,'unhide');
+}
+
+/* ---------- Supabase backend (standalone site) ---------- */
+const SUPA=(window.SOUP_CONFIG&&/^https:\/\//.test(window.SOUP_CONFIG.supabaseUrl||'')&&window.SOUP_CONFIG.supabaseKey)?window.SOUP_CONFIG:null;
+const ADMIN={pass:null,ok:false};
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+function supaErr(e){const c=String(e&&e.code||'');return{code:c==='42501'?'invalid_argument':c==='23514'?'quota_exceeded':'unavailable',message:String(e&&e.message||e)}}
+function makeSupaDb(sb){
+  const L={coll:{},doc:{}},cache={};
+  async function fetchAll(t){let out=[],i=0;for(;;){const{data,error}=await sb.from(t).select(t==='config'?'key,value':'user_id,data').range(i,i+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return out}
+  const snap=(id,d)=>({id,exists:d!==undefined&&d!==null,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}});
+  function emit(t){
+    if(!cache[t])return;
+    if(t==='config'){for(const[k,cbs]of Object.entries(L.doc)){const row=cache.config.find(r=>r.key===k);for(const cb of cbs)cb(snap(k,row?row.value:undefined))}return}
+    const docs=cache[t].map(r=>snap(r.user_id,r.data));
+    for(const cb of(L.coll[t]||[]))cb({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]});
+  }
+  let busy=false,timer=null;
+  async function poll(only){
+    if(busy)return;busy=true;
+    for(const t of only||['config','suggestions','responses']){try{cache[t]=await fetchAll(t);emit(t)}catch(e){console.warn('Soup Census: could not load',t,e);if(!cache[t])for(const f of(L.err[t]||[]))f(supaErr(e))}}
+    busy=false;
+  }
+  L.err={};
+  function start(){if(timer)return;timer=setInterval(()=>{if(document.visibilityState==='visible')poll(isView('results')?null:['config','suggestions'])},30000);setTimeout(()=>poll(),0)}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});
+  window.addEventListener('hashchange',()=>{if(location.hash==='#results')poll(['responses'])});
+  return{
+    poll,
+    collection(name){return{onSnapshot(cb,err){(L.coll[name]||(L.coll[name]=[])).push(cb);if(err)(L.err[name]||(L.err[name]=[])).push(err);start();setTimeout(()=>emit(name),0);return()=>{}}}},
+    doc(path){const[c,id]=path.split('/');return{
+      onSnapshot(cb,err){(L.doc[id]||(L.doc[id]=[])).push(cb);if(err)(L.err.config||(L.err.config=[])).push(err);start();setTimeout(()=>emit('config'),0);return()=>{}},
+      async set(obj){
+        if(c==='responses'||c==='suggestions'){const{error}=await sb.from(c).upsert({user_id:id,epoch:+obj.ep||0,data:obj,updated_at:new Date().toISOString()});if(error)throw supaErr(error);setTimeout(()=>poll([c]),400);return}
+        if(c==='config'&&id==='moderation'){const{error}=await sb.rpc('admin_set_moderation',{pass:ADMIN.pass,new_value:obj});if(error)throw supaErr(error);setTimeout(()=>poll(['config']),300);return}
+        throw{code:'invalid_argument',message:'not supported'};
+      },
+      async delete(){throw{code:'invalid_argument',message:'not supported'}}
+    }}
+  };
+}
+async function connectSupabase(){
+  S.backend='supabase';
+  try{
+    if(!window.supabase)await loadScript(SUPA.libUrl||'vendor/supabase.js');
+    const sb=window.supabase.createClient(SUPA.supabaseUrl,SUPA.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'soupcensus-auth'}});
+    let{data:{session}}=await sb.auth.getSession();
+    if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+    S.sb=sb;
+    const db=makeSupaDb(sb);S.store=db;
+    const user={id:async()=>session.user.id,isOwner:async()=>ADMIN.ok,can:async()=>true};
+    try{const p=sessionStorage.getItem('soupcensus-admin');if(p&&await adminCheck(p))setAdmin(p)}catch(e){}
+    drawFooter();
+    startStore(db,user,session.user.id);
+  }catch(e){
+    console.warn('Soup Census: database connection failed',e);
+    goLocal('Couldn’t reach the census database right now, so answers are being kept in this browser only. Try reloading in a few minutes.');
+  }
+}
+async function adminCheck(p){try{const{data,error}=await S.sb.rpc('admin_check',{pass:p});return!error&&data===true}catch(e){return false}}
+function setAdmin(p){ADMIN.pass=p;ADMIN.ok=true;S.owner=true;try{sessionStorage.setItem('soupcensus-admin',p)}catch(e){}}
+function drawFooter(){
+  const f=$('#foot');if(!f)return;f.classList.remove('hide');
+  f.innerHTML=`<div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center"><span>The Soup Census</span>${ADMIN.ok?'<span>Organizer tools are on for this tab.</span><button class="lnk" id="adout">Sign out of organizer tools</button>':'<button class="lnk" id="adin">Organizer sign-in</button>'}</div>`;
+  const i=$('#adin');if(i)i.onclick=askAdmin;
+  const o=$('#adout');if(o)o.onclick=()=>{ADMIN.pass=null;ADMIN.ok=false;S.owner=false;try{sessionStorage.removeItem('soupcensus-admin')}catch(e){}drawFooter();route()};
+}
+function askAdmin(){
+  const dlg=$('#confirm');
+  dlg.innerHTML=`<div class="dt"><h2>Organizer sign-in</h2><p>Enter the organizer passcode you set when creating the database. It unlocks results, moderation, CSV export and reset in this tab only.</p><form id="adf"><label style="display:grid;gap:6px;font-weight:600">Passcode<input type="password" id="adp" autocomplete="current-password"></label><div class="btns"><button class="btn" type="submit">Sign in</button><button class="btn ghost" type="button" id="adno">Cancel</button></div><p class="cap" id="admsg" role="status"></p></form></div>`;
+  $('#adno').onclick=()=>dlg.close();
+  $('#adf').onsubmit=async e=>{e.preventDefault();const p=$('#adp').value;$('#admsg').textContent='Checking…';if(await adminCheck(p)){setAdmin(p);dlg.close();drawFooter();route()}else $('#admsg').textContent='That passcode didn’t work.'};
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+}
+
+/* ---------- startup ---------- */
+function goLocal(why){
+  if(S.mode!=='connecting')return;
+  S.mode='local';S.me=lsGet();S.meLoaded=true;
+  try{const it=JSON.parse(localStorage.getItem(LS+'.s')||'null');if(it)S.sugg.me={items:it,ep:0}}catch(e){}
+  status(why);route();
+}
+function tryLoad(){
+  if(S.meLoaded||!S.respLoaded||!S.metaLoaded)return;
+  clearTimeout(S.slow);status('');S.meLoaded=true;
+  const d=S.all[S.uid];S.me=d&&d.v===2&&(d.ep||0)===S.epoch?clone(d):null;
+  S.mode=S.canW===false?'readonly':'shared';
+  if(S.canW===false)status('You have view-only access, so you can see results but can’t add answers. Ask the organizer for access that lets you take part.');
+  route();
+}
+async function connect(){
+  if(SUPA)return connectSupabase();
+  if(window.SOUP_CONFIG){goLocal('This copy isn’t connected to a database yet: add your Supabase project URL and key to config.js. Until then, answers stay in this browser.');return}
+  const t=setTimeout(()=>goLocal('Couldn’t reach the shared census, so answers are being kept in this browser only.'),15000);
+  let db=null,user=null;
+  try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch(e){}
+  if(!db||!user){clearTimeout(t);goLocal('This view isn’t connected to the shared census (it works when opened as a shared Claude page while signed in). Answers here stay in this browser.');return}
+  let uid=null;try{uid=await user.id()}catch(e){}
+  clearTimeout(t);
+  if(!uid){goLocal('Sign in to Claude to add your answers to the shared census. For now, answers stay in this browser.');return}
+  startStore(db,user,uid);
+}
+async function startStore(db,user,uid){
+  S.db=db;S.user=user;S.uid=uid;
+  try{S.owner=!!(await user.isOwner())}catch(e){}
+  try{S.canW=await user.can('data.write')}catch(e){S.canW=null}
+  S.slow=setTimeout(()=>{if(!S.meLoaded)status('Still waiting for saved answers. They may be out of date until the connection returns.')},10000);
+  db.doc('config/meta').onSnapshot(snap=>{
+    const e=snap.exists?(+snap.data().epoch||0):0,changed=S.meLoaded&&e!==S.epoch;
+    S.epoch=e;if(!snap.metadata.fromCache)S.metaLoaded=true;
+    if(changed){if(S.me&&(S.me.ep||0)!==e){S.me=null;S.cur=null;S.started=false;S.extra=null;S.scrPage=null;S.pageKey=null;S.profSel=null;status('The organizer reset the census. Thanks for testing; you can start again.')}route()}
+    else tryLoad();
+  },()=>{});
+  db.collection('responses').onSnapshot(snap=>{
+    const all={};for(const d of snap.docs)if(d.exists)all[d.id]=d.data();S.all=all;
+    if(!snap.metadata.fromCache)S.respLoaded=true;
+    if(!S.meLoaded)tryLoad();else if(isView('results'))refreshResults();
+  },e=>{clearTimeout(S.slow);if(!S.meLoaded)goLocal('The shared census couldn’t be loaded, so answers are being kept in this browser only.')});
+  db.collection('suggestions').onSnapshot(snap=>{
+    const m={};for(const d of snap.docs)if(d.exists)m[d.id]=d.data();S.sugg=m;if(!snap.metadata.fromCache)S.suggLoaded=true;
+    if(S.meLoaded&&isView('add'))renderAdd();
+  },()=>{});
+  db.doc('config/moderation').onSnapshot(snap=>{
+    if(snap.exists){const d=snap.data();S.mod={approved:Array.isArray(d.approved)?d.approved.map(String):[],hidden:Array.isArray(d.hidden)?d.hidden.map(String):[]}}else S.mod={approved:[],hidden:[]};
+    if(!snap.metadata.fromCache)S.modLoaded=true;
+    if(S.meLoaded&&isView('add'))renderAdd();else if(S.meLoaded&&isView('results'))refreshResults();
+  },()=>{});
+}
+$('#credits').innerHTML=Object.entries(PHOTOS).map(([id,p])=>{const s=BASE.find(x=>x.id===id);return `<li><b>${esc(s?s.n:id)}</b>: ${esc(p.by)}, ${esc(p.lic)}${/^https:\/\//.test(p.u)?` (<a href="${esc(p.u)}">source</a>)`:''}</li>`}).join('');
+window.addEventListener('hashchange',()=>{S.focus=false;route();window.scrollTo(0,0)});
+route();
+connect();
+}
+</script>
+</body>
+</html>
