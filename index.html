@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Soup Census</title>
-<meta name="soup-census-version" content="2026-12-16.2">
+<meta name="soup-census-version" content="2026-12-16.3">
 <meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -205,6 +205,7 @@ textarea{min-height:90px;resize:vertical}
   <h3>2. Ratings</h3>
   <p>A round of 20 soups, one at a time, chosen from the checklist answers. Soups the crowd has rated least so far come first, so scarce soups gather ratings faster.</p>
   <div class="q"><b>For soups they've eaten: Overall, how much do you like or dislike [soup]?</b><ul><li>Seven fully labeled points from "Dislike very much" to "Like very much", with "Neither like nor dislike" in the middle: a shortened form of the nine-point hedonic scale used in food science.</li></ul></div>
+  <p>Liking questions always come first. Up to 5 interest questions follow together at the end of the round, introduced with a note that the question has changed, so the scale doesn't switch back and forth.</p>
   <div class="q"><b>For up to 5 soups they haven't eaten: How interested are you in trying [soup]?</b><ul><li>Not at all, Slightly, Moderately, Very, or Extremely interested.</li></ul></div>
 
   <h3>3. Best and worst in sets of four</h3>
@@ -525,7 +526,9 @@ function ratingItems(){
 const roundDone=()=>{const{L,I}=ratingItems();return rated()-S.me.rs>=ROUND||(!L.length&&(!I.length||S.me.ri>=INT_MAX))};
 function pickNext(){
   const{L,I}=ratingItems(),c=globalCounts();
-  const useI=I.length&&S.me.ri<INT_MAX&&(!L.length||Math.random()<.25);
+  /* liking questions first; the interest questions come together at the end of the round */
+  const slotsLeft=ROUND-(rated()-S.me.rs),intWanted=Math.min(INT_MAX-S.me.ri,I.length);
+  const useI=intWanted>0&&(!L.length||slotsLeft<=intWanted);
   const pool=useI?I:L;if(!pool.length)return null;
   const cnt=useI?c.I:c.L;
   const id=pool.map(id=>[id,(cnt[id]||0)+Math.random()*.9]).sort((a,b)=>a[1]-b[1])[0][0];
@@ -618,7 +621,8 @@ function drawCard(){
   const q=c.k==='l'?`Overall, how much do you like or dislike ${esc(s.n)}?`:`How interested are you in trying ${esc(s.n)}?`;
   const opts=c.k==='l'?(dir?QL:QL.slice().reverse()):(dir?QI:QI.slice().reverse());
   const cur=prev[c.k],p=PHOTOS[s.id];
-  $('#v-survey').innerHTML=`<div class="card">${S.me.r1?'<p class="kicker">Bonus round</p>':stepLine(2,'ratings')}<div class="prog"><span>Soup ${Math.min(inRound+1,ROUND)} of ${ROUND}</span><span class="bar"><i style="width:${inRound/ROUND*100}%"></i></span></div>
+  const firstI=c.k==='i'&&!Object.values(S.me.a).some(x=>typeof x.i==='number'&&(x.p||0)>(S.me.rsP||0));
+  $('#v-survey').innerHTML=`<div class="card">${S.me.r1?'<p class="kicker">Bonus round</p>':stepLine(2,'ratings')}${c.k==='i'?`<p class="note" style="margin:0 0 14px">${firstI?'<b>New question for the last few soups.</b> These are soups you haven’t eaten, so the question asks how interested you are in trying them.':'Soups you haven’t eaten: how interested are you in trying them?'}</p>`:''}<div class="prog"><span>Soup ${Math.min(inRound+1,ROUND)} of ${ROUND}</span><span class="bar"><i style="width:${inRound/ROUND*100}%"></i></span></div>
   <div class="rate"><div class="soup"><div class="bowl">${bowl(s)}</div><h3>${esc(s.n)}</h3><span class="org">${esc(s.o||'Origin not given')}</span><p class="about">${esc(s.d)}</p>${p?`<p class="credit">Photo: ${esc(p.by)}, ${esc(p.lic)}</p>`:''}</div>
   <div><fieldset><legend>${q}</legend><div class="opts" role="radiogroup">${opts.map(([v,t])=>`<button type="button" class="opt" role="radio" aria-checked="${cur===v}" data-v="${v}">${esc(t)}</button>`).join('')}</div></fieldset>
   <div class="links">${lastRated()&&!c.redo?'<button class="lnk" id="prevsoup">Previous soup</button>':''}<button class="lnk" id="fix">${c.k==='l'?'I haven’t actually eaten this':'I have actually eaten this'}</button><button class="lnk" id="skip">Skip this soup</button></div></div></div></div>`;
@@ -693,7 +697,7 @@ function drawDone(){
   $('#v-survey').innerHTML=`<div class="card narrow"><h2>You’re in the census</h2><p>Thanks. You've told us about ${Object.keys(S.me.scr).length} soups, rated ${rated()}, and finished ${S.me.bw.length} best-and-worst set${S.me.bw.length===1?'':'s'}. Every extra answer sharpens the results, especially for less common soups.</p>
   ${wantIds().length?`<h3 style="font-size:26px;margin:22px 0 4px">Soups you said you'd like to try</h3><div class="rgrid" style="margin-top:10px">${wantIds().slice(0,6).map(id=>recipeCard(soupById(id))).join('')}</div><p class="small mute">More in the <a href="#recipes">recipe box</a>.</p>`:`<p>Want to cook one? The <a href="#recipes">recipe box</a> has recipe searches for every soup, starting with Serious Eats and NYT Cooking.</p>`}
   <div class="btns"><a class="btn" href="#results">See the results</a>${L.length?'<button class="btn ghost" id="more">Rate 20 more</button>':''}${E>=4?'<button class="btn ghost" id="morebw">Compare more soups</button>':''}</div></div>`;
-  const m=$('#more');if(m)m.onclick=()=>{S.me.rs=rated();S.me.ri=0;S.extra='rate';saveMe();renderSurvey()};
+  const m=$('#more');if(m)m.onclick=()=>{S.me.rs=rated();S.me.rsP=S.me.pn;S.me.ri=0;S.extra='rate';saveMe();renderSurvey()};
   const b=$('#morebw');if(b)b.onclick=()=>{S.extra='bw';S.bwQ=[];renderSurvey()};
 }
 
