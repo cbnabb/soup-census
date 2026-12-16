@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Soup Census</title>
-<meta name="soup-census-version" content="2026-12-16.5">
+<meta name="soup-census-version" content="2026-12-16.6">
 <meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -605,6 +605,7 @@ function renderSurvey(){
     return;
   }
   ensureMe();syncOrder();
+  if(S.cur&&S.cur.redo)return drawCard();
   if(S.extra==='bw')return drawBW();
   if(S.scrPage!=null||scrPending().length)return drawScreener();
   if((S.extra==='rate'||!S.me.r1)){
@@ -613,7 +614,7 @@ function renderSurvey(){
     if(!S.me.r1){S.me.r1=true;saveMe()}
     if(S.extra==='rate')S.extra=null;
   }
-  if(!S.me.b1){if(eatenIds().length>=4){S.extra='bw';S.bwQ=[];return drawBW()}S.me.b1=true;saveMe()}
+  if(!S.me.b1){if(eatenIds().length>=4){S.extra='bw';if(S.bwI>=S.bwQ.length)S.bwQ=[];return drawBW()}S.me.b1=true;saveMe()}
   if(!S.me.prof)return drawProfile();
   drawDone();
 }
@@ -656,20 +657,30 @@ function drawCard(){
   const opts=c.k==='l'?(dir?QL:QL.slice().reverse()):(dir?QI:QI.slice().reverse());
   const cur=prev[c.k],p=PHOTOS[s.id];
   const firstI=c.k==='i'&&!Object.values(S.me.a).some(x=>typeof x.i==='number'&&(x.p||0)>(S.me.rsP||0));
-  $('#v-survey').innerHTML=`<div class="card">${S.me.r1?'<p class="kicker">Bonus round</p>':stepLine(2,'ratings')}${c.k==='i'?`<p class="note" style="margin:0 0 14px">${firstI?'<b>New question for the last few soups.</b> These are soups you haven’t eaten, so the question asks how interested you are in trying them.':'Soups you haven’t eaten: how interested are you in trying them?'}</p>`:''}<div class="prog"><span>Soup ${Math.min(inRound+1,ROUND)} of ${ROUND}</span><span class="bar"><i style="width:${inRound/ROUND*100}%"></i></span></div>
+  $('#v-survey').innerHTML=`<div class="card">${S.me.r1?'<p class="kicker">Bonus round</p>':stepLine(2,'ratings')}${c.k==='i'?`<p class="note" style="margin:0 0 14px">${firstI?'<b>New question for the last few soups.</b> These are soups you haven’t eaten, so the question asks how interested you are in trying them.':'Soups you haven’t eaten: how interested are you in trying them?'}</p>`:''}<div class="prog"><span>${c.redo?'Changing an earlier answer':`Soup ${Math.min(inRound+1,ROUND)} of ${ROUND}`}</span><span class="bar"><i style="width:${inRound/ROUND*100}%"></i></span></div>
   <div class="rate"><div class="soup"><div class="bowl">${bowl(s)}</div><h3>${esc(s.n)}</h3><span class="org">${esc(s.o||'Origin not given')}</span><p class="about">${esc(s.d)}</p>${p?`<p class="credit">Photo: ${esc(p.by)}, ${esc(p.lic)}</p>`:''}</div>
   <div><fieldset><legend>${q}</legend><div class="opts" role="radiogroup">${opts.map(([v,t])=>`<button type="button" class="opt" role="radio" aria-checked="${cur===v}" data-v="${v}">${esc(t)}</button>`).join('')}</div></fieldset>
-  <div class="links">${lastRated()&&!c.redo?'<button class="lnk" id="prevsoup">Previous soup</button>':''}<button class="lnk" id="fix">${c.k==='l'?'I haven’t actually eaten this':'I have actually eaten this'}</button><button class="lnk" id="skip">Skip this soup</button></div></div></div></div>`;
+  <div class="links">${(c.redo?ratedOrder().indexOf(c.id)>0:!!lastRated())?'<button class="lnk" id="prevsoup">← Previous soup</button>':''}${c.redo?'<button class="lnk" id="nextsoup">Next soup →</button><button class="lnk" id="backnow">Back to where I was</button>':''}<button class="lnk" id="fix">${c.k==='l'?'I haven’t actually eaten this':'I have actually eaten this'}</button><button class="lnk" id="skip">Skip this soup</button></div></div></div></div>`;
   for(const b of document.querySelectorAll('.opt'))b.onclick=()=>{for(const x of document.querySelectorAll('.opt'))x.setAttribute('aria-checked',x===b);setTimeout(()=>commit({[c.k]:+b.dataset.v}),200)};
   $('#skip').onclick=()=>commit({x:1});
   $('#fix').onclick=()=>{
-    if(c.k==='l'){S.me.scr[c.id]=2;S.cur=c.redo?null:pickNext()||null;if(c.redo)delete S.me.a[c.id].l}
+    if(c.k==='l'){S.me.scr[c.id]=2;if(c.redo){delete S.me.a[c.id].l;S.cur={id:c.id,k:'i',redo:true}}else S.cur=pickNext()||null}
     else{S.me.scr[c.id]=1;S.cur={id:c.id,k:'l',redo:c.redo}}
     saveMe();renderSurvey();
   };
-  const pv=$('#prevsoup');if(pv)pv.onclick=()=>{const id=lastRated(),x=S.me.a[id];S.cur={id,k:typeof x.l==='number'||S.me.scr[id]===1?'l':'i',redo:true};renderSurvey()};
+  const pv=$('#prevsoup');if(pv)pv.onclick=stepBack;
+  const nx=$('#nextsoup');if(nx)nx.onclick=stepForward;
+  const bn=$('#backnow');if(bn)bn.onclick=()=>{S.cur=S.pending&&!S.me.a[S.pending.id]?S.pending:null;S.pending=null;if(!S.cur&&!roundDone())S.cur=pickNext();S.focus=true;renderSurvey();scrollTop()};
   if(S.focus){const f=document.querySelector('.opt[aria-checked=true]')||document.querySelector('.opt');f&&f.focus({preventScroll:true})}
 }
+const ratedOrder=()=>Object.entries(S.me.a).filter(([id,x])=>x.p).sort((a,b)=>a[1].p-b[1].p).map(([id])=>id);
+const kindOf=id=>{const x=S.me.a[id]||{};return typeof x.l==='number'||(typeof x.i!=='number'&&S.me.scr[id]===1)?'l':'i'};
+function stepBack(){const o=ratedOrder(),c=S.cur;let i=c&&c.redo?o.indexOf(c.id)-1:o.length-1;if(i<0)return;
+  if(c&&!c.redo)S.pending=c;const id=o[i];S.cur={id,k:kindOf(id),redo:true};S.focus=true;renderSurvey();scrollTop()}
+function stepForward(){const o=ratedOrder(),c=S.cur,i=o.indexOf(c.id)+1;
+  if(i>0&&i<o.length){const id=o[i];S.cur={id,k:kindOf(id),redo:true}}
+  else{S.cur=S.pending&&!S.me.a[S.pending.id]?S.pending:null;S.pending=null;if(!S.cur&&!roundDone())S.cur=pickNext()}
+  S.focus=true;renderSurvey();scrollTop()}
 function lastRated(){let best=null,bp=-1;for(const[id,x]of Object.entries(S.me.a))if((x.p||0)>bp){bp=x.p||0;best=id}return best}
 function commit(ans){
   const c=S.cur,old=S.me.a[c.id];
@@ -679,7 +690,8 @@ function commit(ans){
   S.me.a[c.id]=rec;
   if(!c.redo&&c.k==='i'&&!ans.x)S.me.ri++;
   saveMe();S.focus=true;
-  S.cur=c.redo?null:null;
+  if(c.redo){S.cur=c;return stepForward()}
+  S.cur=null;
   if(!roundDone())S.cur=pickNext();
   renderSurvey();
 }
@@ -704,10 +716,11 @@ function drawBW(){
   el.innerHTML=`<div class="card narrow">${S.me.b1?'<p class="kicker">More comparisons</p>':stepLine(3,'best and worst')}<div class="prog"><span>Set ${S.bwI+1} of ${S.bwQ.length}</span><span class="bar"><i style="width:${S.bwI/S.bwQ.length*100}%"></i></span></div>
   <h2>Of these four soups, which do you like most, and which least?</h2><p class="small mute">All four are soups you said you've eaten. Choose one of each.</p>
   <div>${set.map(id=>{const s=soupById(id);return `<div class="bwrow"><span class="thumb">${bowl(s)}</span><div><b>${esc(s.n)}</b><p class="desc">${esc(s.d)}</p></div><div class="pick2"><button type="button" class="pk most" data-id="${esc(id)}" data-k="m" aria-pressed="${sel.m===id}">Most</button><button type="button" class="pk least" data-id="${esc(id)}" data-k="w" aria-pressed="${sel.w===id}">Least</button></div></div>`}).join('')}</div>
- <div class="btns actbar"><button class="btn" id="bwnext" ${sel.m&&sel.w&&sel.m!==sel.w?'':'disabled'}>Next</button><button class="lnk" id="bwskip">Skip this set</button>${S.me.b1?'<button class="lnk" id="bwstop">Stop for now</button>':''}</div></div>`;
+ <div class="btns actbar"><button class="btn" id="bwnext" ${sel.m&&sel.w&&sel.m!==sel.w?'':'disabled'}>Next</button><button class="lnk" id="bwskip">Skip this set</button>${!S.me.b1&&rated()?'<button class="lnk" id="bwback">← Back to my ratings</button>':''}${S.me.b1?'<button class="lnk" id="bwstop">Stop for now</button>':''}</div></div>`;
   for(const b of el.querySelectorAll('.pk'))b.onclick=()=>{const k=b.dataset.k,o=k==='m'?'w':'m';sel[k]=b.dataset.id;if(sel[o]===sel[k])delete sel[o];drawBW()};
   $('#bwnext').onclick=()=>{S.me.bw.push([set,sel.m,sel.w,now()]);if(S.me.bw.length>300)S.me.bw=S.me.bw.slice(-300);saveMe();S.bwI++;S.bwSel={};drawBW()};
   $('#bwskip').onclick=()=>{S.bwI++;S.bwSel={};drawBW()};
+  const bb=$('#bwback');if(bb)bb.onclick=()=>{S.cur=null;stepBack()};
   const st=$('#bwstop');if(st)st.onclick=()=>{S.bwQ=[];S.extra=null;renderSurvey()};
 }
 
@@ -718,12 +731,13 @@ function drawProfile(){
   <div class="pq"><label for="preg" style="display:block;font-weight:700;font-size:19px;margin-bottom:8px">${PROF.reg.q}</label><select id="preg"><option value="">Choose one</option>${PROF.reg.o.map((t,i)=>`<option value="${i}" ${sel.reg===i?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
   ${['age','freq'].map(k=>`<fieldset class="pq"><legend>${PROF[k].q}</legend><div class="opts" role="radiogroup">${PROF[k].o.map((t,i)=>`<button type="button" class="opt" role="radio" data-k="${k}" data-v="${i}" aria-checked="${sel[k]===i}">${esc(t)}</button>`).join('')}</div></fieldset>`).join('')}
   <fieldset class="pq"><legend>${PROF.diet.q} <span class="small mute" style="font-weight:400">Select all that apply.</span></legend><div class="opts" role="group">${PROF.diet.o.map((t,i)=>`<button type="button" class="opt chkopt" role="checkbox" data-d="${i}" aria-checked="${(sel.diet||[]).includes(i)}">${esc(t)}</button>`).join('')}</div></fieldset>
-  <div class="btns actbar"><button class="btn" id="pdone" ${['reg','age','freq'].every(k=>sel[k]!=null)&&(sel.diet||[]).length?'':'disabled'}>Finish and see results</button></div></div>`;
+  <div class="btns actbar"><button class="btn" id="pdone" ${['reg','age','freq'].every(k=>sel[k]!=null)&&(sel.diet||[]).length?'':'disabled'}>Finish and see results</button>${rated()?'<button class="lnk" id="pback">← Back to my ratings</button>':''}</div></div>`;
   for(const b of document.querySelectorAll('.opt[data-d]'))b.onclick=()=>{const i=+b.dataset.d;let d=(sel.diet||[]).slice();
     if(d.includes(i))d=d.filter(x=>x!==i);else if(DIET_ALONE.includes(i))d=[i];else d=d.filter(x=>!DIET_ALONE.includes(x)).concat(i);
     sel.diet=d.sort((a,b)=>a-b);const y=window.scrollY;drawProfile();window.scrollTo(0,y)};
   $('#preg').onchange=e=>{sel.reg=e.target.value===''?undefined:+e.target.value;drawProfile();$('#preg').focus()};
   for(const b of document.querySelectorAll('.opt[data-k]'))b.onclick=()=>{sel[b.dataset.k]=+b.dataset.v;const y=window.scrollY;drawProfile();window.scrollTo(0,y)};
+  const pb=$('#pback');if(pb)pb.onclick=()=>{S.cur=null;stepBack()};
   $('#pdone').onclick=()=>{S.me.prof={reg:sel.reg,age:sel.age,freq:sel.freq,diet:sel.diet.slice()};S.me.done=now();saveMe();location.hash='#results'};
 }
 function drawDone(){
