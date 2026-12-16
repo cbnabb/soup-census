@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Soup Census</title>
-<meta name="soup-census-version" content="2026-12-16.3">
+<meta name="soup-census-version" content="2026-12-16.4">
 <meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@ nav a[aria-current=page]{background:var(--cream);color:#c62a2f}
 <header>
   <div class="wrap top">
     <div class="brand"><h1>The Soup Census</h1><p>What the crowd really thinks of soup</p></div>
-    <nav id="nav"><a href="#survey">Survey</a><a href="#results">Results</a><a href="#recipes">Recipes</a><a href="#add">Add a soup</a><a href="#method">Method</a></nav>
+    <nav id="nav"><a href="#survey">Survey</a><a href="#results">Results</a><a href="#potluck">Potlucks</a><a href="#recipes">Recipes</a><a href="#add">Add a soup</a><a href="#method">Method</a></nav>
   </div>
 </header>
 <div class="wrap"><p id="status" class="note hide" role="status"></p></div>
@@ -139,7 +139,7 @@ select,input[type=number],input[type=text],textarea{font-size:16px;min-height:44
 .row{display:grid;grid-template-columns:3.4em minmax(0,9em) minmax(0,1fr) 4em;gap:10px;align-items:center;padding:7px 4px;border:0;border-bottom:2px dotted var(--line);background:none;text-align:left;width:100%}
 .row:hover{background:var(--hi)}
 .row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .val{text-align:right;font-variant-numeric:tabular-nums}
+.row .val{text-align:right;font-variant-numeric:tabular-nums;line-height:1.15}.nn{display:block;font-size:11.5px;color:var(--mute)}.nn.few{color:var(--red)}
 .row .rk{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .track{position:relative;height:14px}
 .track .ci{position:absolute;top:6px;height:2px;background:var(--mute);opacity:.6}
@@ -183,6 +183,18 @@ textarea{min-height:90px;resize:vertical}
 .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--teal);border:1.5px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:2px}
 .recipes h2{font-size:clamp(30px,5vw,44px)}
 </style>
+<style>
+.potgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.potgrid{grid-template-columns:minmax(0,1fr)}}
+.potcard{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.potcard h3{font-size:24px;margin-bottom:4px}
+.linkbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.linkbox input{flex:1 1 220px;font-size:15px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.invite{background:var(--gold);color:#2b1b15;border-radius:14px;padding:18px 20px;margin-bottom:22px}
+.invite h3{font-size:clamp(24px,4vw,32px);margin-bottom:6px}
+.potsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+</style>
+<section id="v-potluck" class="hide" aria-label="Potlucks"></section>
 <section id="v-recipes" class="hide recipes" aria-label="Recipes"></section>
 <section id="v-add" class="hide" aria-label="Add a soup"></section>
 
@@ -232,8 +244,14 @@ textarea{min-height:90px;resize:vertical}
     <dt>Best–worst</dt><dd>Win chance against a typical soup, from a Bradley–Terry model fit to the pairs implied by every best–worst answer, with a small prior to keep a few lucky wins from producing extreme scores. The count score (times picked best minus times picked worst, divided by appearances, from −1 to +1) is shown alongside.</dd>
     <dt>Effort to make</dt><dd>From recipes rather than the survey. Each soup gets a typical total time for a traditional from-scratch version (homemade broth where the dish usually has one, store-bought noodles unless handmade noodles define the dish, overnight soaking excluded) and a hands-on rating. The 1 to 5 score averages the two, with time on a log scale from 15 minutes to 12 hours. These are editorial estimates spot-checked against published recipes, which can differ by a factor of two or more for the same soup.</dd>
     <dt>Underrated index</dt><dd>Adjusted liking minus the share who have eaten it, both standardized across soups.</dd>
+    <dt>Small samples</dt><dd>Results show every soup with at least one response. Soups with fewer than five responses for a measure are faded on the chart and their counts are shown in red on the leaderboard. A liking average from a single rating gets an interval covering the whole scale, since one rating says little about where a soup really stands.</dd>
     <dt>Rank ranges</dt><dd>Where a measure has confidence intervals, each soup's rank is shown as a range: the best rank is one plus the number of soups whose interval sits entirely above it, and the worst counts every soup whose interval reaches its own. Overlapping intervals mean the order between those soups isn't settled.</dd>
   </dl>
+
+  <h3>Potlucks</h3>
+  <p>A potluck is a private view of the same survey. Anyone can start one and share its link; people who join are tagged with the potluck's code, and its results use only their answers. Each person still answers once, and their answers count toward the full Soup Census and every potluck they've joined. All the measures work the same way within a potluck, but they are relative to that group: the median lines, the adjusted liking and the underrated index are all computed from the group's own answers. Small groups produce wide intervals, so faded points and red counts mark anything with fewer than five responses.</p>
+
+  <p>Potluck results also show how the group compares with the full census: the soups the group likes most and least relative to everyone (average liking, potluck minus census, listed with more weight on soups more members rated), soups more of the group has eaten, a one-line read on how closely the group's liking tracks the census (the correlation of the two sets of averages), and an "Us vs. the census" chart. The census includes the potluck's own members, so the comparison is slightly muted for large groups.</p>
 
   <h3>How many responses are enough</h3>
   <p>With a typical spread of about 1.5 points on the liking scale, 30 ratings give a margin of about ±0.5 points and 100 give about ±0.3. Telling apart two soups half a point apart takes about 140 ratings each. Awareness and trial rates reach ±6 points at about 300 checklist respondents. As a rule of thumb: 30 to 50 people for a pilot, about 300 to report soups in broad tiers, and 1,000 or more for fairly stable rankings among well-known soups. The Results page tracks progress against these marks.</p>
@@ -438,7 +456,7 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
 const median=a=>{if(!a.length)return 0;a=a.slice().sort((p,q)=>p-q);const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
 const wilson=(k,n)=>{if(!n)return null;const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return{v:p,lo:Math.max(0,c-h),hi:Math.min(1,c+h),n}};
-const mci=a=>{if(!a.length)return null;const m=mean(a),h=a.length>1?1.96*sd(a)/Math.sqrt(a.length):0;return{v:m,lo:m-h,hi:m+h,n:a.length}};
+const mci=a=>{if(!a.length)return null;const m=mean(a);if(a.length<2)return{v:m,lo:-3,hi:3,n:1};const h=1.96*sd(a)/Math.sqrt(a.length);return{v:m,lo:m-h,hi:m+h,n:a.length}};
 const pct=v=>Math.round(v*100)+'%';
 const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -545,14 +563,30 @@ const recipeLinks=s=>{
 };
 const wantIds=()=>S.me?Object.entries(S.me.a||{}).filter(([id,x])=>typeof x.i==='number'&&x.i>=4&&S.me.scr?.[id]!==1).map(([id])=>id):[];
 
+/* ---------- potlucks: private friend groups ----------
+   A potluck is a code. Its creator stores {c,n,t} in their own response (made[]),
+   and every member lists the code in pots[]. Results for a potluck use members only. */
+const POT_RE=/^[a-hjkmnp-z2-9]{8}$/;
+function newPotCode(){const a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(8);crypto.getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join('')}
+function realDocs(){const out=[];for(const[u,d]of Object.entries(S.all)){if(u===S.uid||!d||d.v!==2||(d.ep||0)!==S.epoch)continue;out.push({u,...d})}if(S.me)out.push({u:S.uid||'me',...S.me});return out}
+function potsKnown(){
+  const P={};
+  for(const d of realDocs())for(const m of(Array.isArray(d.made)?d.made:[])){if(!m||!POT_RE.test(m.c||''))continue;const n=String(m.n||'').slice(0,50)||'Untitled potluck';if(!P[m.c]||(m.t||0)<P[m.c].t)P[m.c]={code:m.c,name:n,t:m.t||0,by:d.u,members:0}}
+  for(const d of realDocs())for(const c of(Array.isArray(d.pots)?d.pots:[]))if(P[c])P[c].members++;
+  return P;
+}
+const myPotCodes=()=>(S.me&&Array.isArray(S.me.pots)?S.me.pots:[]).filter(c=>POT_RE.test(c));
+const potLink=c=>S.backend==='supabase'?`${location.origin}${location.pathname}?pot=${c}`:null;
+function joinPot(code){ensureMe();S.me.pots=[...new Set([...(S.me.pots||[]),code])];S.started=true;saveMe();S.potSel=code;S.invite=null}
+
 /* ---------- views ---------- */
-const VIEWS=['survey','results','recipes','add','method'];
+const VIEWS=['survey','results','potluck','recipes','add','method'];
 const isView=v=>!$('#v-'+v).classList.contains('hide');
 function route(){
   let v=(location.hash||'#survey').slice(1);if(!VIEWS.includes(v))v='survey';
   for(const x of VIEWS)$('#v-'+x).classList.toggle('hide',x!==v);
   for(const a of document.querySelectorAll('#nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  ({survey:renderSurvey,results:renderResults,recipes:renderRecipes,add:renderAdd,method:()=>{}})[v]();
+  ({survey:renderSurvey,results:renderResults,potluck:renderPotluck,recipes:renderRecipes,add:renderAdd,method:()=>{}})[v]();
 }
 function refreshResults(){const a=document.activeElement;if(a&&$('#v-results').contains(a)&&/SELECT|INPUT/.test(a.tagName))return;renderResults()}
 const waiting=()=>S.mode==='connecting'?`<div class="card narrow"><h2>Opening the census…</h2><p class="mute">Loading saved answers.</p></div>`:'';
@@ -696,6 +730,7 @@ function drawDone(){
   const{L,I}=ratingItems(),more=L.length+Math.max(0,Math.min(I.length,INT_MAX)),E=eatenIds().length;
   $('#v-survey').innerHTML=`<div class="card narrow"><h2>You’re in the census</h2><p>Thanks. You've told us about ${Object.keys(S.me.scr).length} soups, rated ${rated()}, and finished ${S.me.bw.length} best-and-worst set${S.me.bw.length===1?'':'s'}. Every extra answer sharpens the results, especially for less common soups.</p>
   ${wantIds().length?`<h3 style="font-size:26px;margin:22px 0 4px">Soups you said you'd like to try</h3><div class="rgrid" style="margin-top:10px">${wantIds().slice(0,6).map(id=>recipeCard(soupById(id))).join('')}</div><p class="small mute">More in the <a href="#recipes">recipe box</a>.</p>`:`<p>Want to cook one? The <a href="#recipes">recipe box</a> has recipe searches for every soup, starting with Serious Eats and NYT Cooking.</p>`}
+  <p>Curious how your friends compare? <a href="#potluck">Start a potluck</a> and send them the link.</p>
   <div class="btns"><a class="btn" href="#results">See the results</a>${L.length?'<button class="btn ghost" id="more">Rate 20 more</button>':''}${E>=4?'<button class="btn ghost" id="morebw">Compare more soups</button>':''}</div></div>`;
   const m=$('#more');if(m)m.onclick=()=>{S.me.rs=rated();S.me.rsP=S.me.pn;S.me.ri=0;S.extra='rate';saveMe();renderSurvey()};
   const b=$('#morebw');if(b)b.onclick=()=>{S.extra='bw';S.bwQ=[];renderSurvey()};
@@ -712,16 +747,19 @@ const M={
   effort:{l:'Effort to make (from typical recipes)',lo:'low effort',hi:'high effort',f:v=>v.toFixed(1),dom:[1,5]},
   bw:{l:'Best–worst win chance',lo:'picked least more',hi:'picked most more',f:pct,dom:[0,1]},
   bwc:{l:'Best–worst count score',lo:'picked least more',hi:'picked most more',f:sgn,dom:[-1,1]},
-  under:{l:'Underrated index',lo:'overrated',hi:'underrated',f:sgn,dom:null}
+  under:{l:'Underrated index',lo:'overrated',hi:'underrated',f:sgn,dom:null},
+  vsC:{l:'Liking vs. the census (potluck minus everyone)',lo:'likes it less than the census',hi:'likes it more than the census',f:sgn,dom:null,pot:true},
+  vsT:{l:'Have eaten it vs. the census (percentage points)',lo:'fewer have eaten it',hi:'more have eaten it',f:v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))+' pts',dom:null,pot:true}
 };
 const PRESETS=[
   {k:'gems',l:'Hidden gems',x:'trial',y:'likeAdj',q:['Hidden gems','Crowd favorites','Little known, little loved','Familiar, less loved'],cap:'Top left: loved by the people who have had it, but few have.'},
   {k:'orig',l:'The original matrix',x:'under',y:'effort',q:['Overrated, high effort','Underrated, worth the work','Overrated, low effort','Underrated and easy'],cap:'The chart that started this, rebuilt from survey answers and typical recipe times.'},
   {k:'div',l:'Love it or hate it',x:'likeAdj',y:'divisive',q:['Polarizing, less liked','Loved, but polarizing','Broad agreement, less liked','Broadly loved'],cap:'Higher up means people disagree more about the soup.'},
   {k:'val',l:'Ratings vs. best–worst',x:'likeAdj',y:'bw',q:null,cap:'If ratings and best–worst choices agree, soups fall along a rising diagonal.'},
+  {k:'crew',l:'Us vs. the census',x:'vsT',y:'vsC',pot:true,q:['Loved more here, eaten less','Our signature soups','Not our thing','Eaten more here, loved less'],cap:'Each soup’s position is this potluck minus the full census. Up means your group likes it more than everyone else does; right means more of your group has eaten it.'},
   {k:'cur',l:'Curiosity',x:'aware',y:'curious',q:['Unknown but intriguing','Known and wanted','Unknown, low interest','Known, not tempting'],cap:'Interest comes only from people who haven’t eaten the soup.'}
 ];
-const R={preset:'gems',x:'trial',y:'likeAdj',minN:3,lb:'likeAdj'};
+const R={preset:'gems',x:'trial',y:'likeAdj',minN:1,lb:'likeAdj'};const FEW=5;
 
 function allDocs(){
   if(S.sim)return simData();
@@ -741,6 +779,8 @@ function flagsOf(r){
 function responses(){
   return allDocs().filter(r=>{
     if(!S.incFlag&&flagsOf(r).length)return false;
+    if(!r.scr||!Object.keys(r.scr).length)return false;
+    if(S.potSel&&!S.sim&&!(Array.isArray(r.pots)&&r.pots.includes(S.potSel)))return false;
     if(S.filter==='all')return true;
     const[k,v]=S.filter.split(':');
     if(k==='dg')return v==='veg'?isVeg(r):eatsMeat(r);
@@ -792,7 +832,7 @@ function compute(minN){
     if(d.L.length>=minN){o.like=mci(d.L);o.likeAdj=mci(d.A);if(d.L.length>=Math.max(3,minN))o.divisive={v:sd(d.L),n:d.L.length}}
     if(d.seen>=minN){o.trial=wilson(d.eat,d.seen);o.aware=wilson(d.eat+d.heard,d.seen)}
     if(d.I.length>=minN)o.curious=wilson(d.I.filter(v=>v>=4).length,d.I.length);
-    if(EFF[s.id])o.effort={v:effIndex(EFF[s.id]),n:1};
+    if(EFF[s.id])o.effort={v:effIndex(EFF[s.id]),n:1e9};
     if(d.app>=minN){const p=P[s.id]/gmP;o.bw={v:p/(p+1),n:d.app};o.bwc={v:(d.best-d.worst)/d.app,n:d.app}}
     st[s.id]=o;
   }
@@ -839,21 +879,30 @@ function renderResults(){
     el.innerHTML=`<div class="card narrow"><h2>Results unlock when you finish</h2><p>So the crowd's answers can't shape yours, combined results stay hidden until you've finished all four steps of the survey.</p><div class="btns"><a class="btn" href="#survey">${S.me?'Keep going':'Start the survey'}</a>${S.backend!=='supabase'?'<button class="btn ghost" id="simprev">Preview with simulated data</button>':''}</div></div>`;
     const sp=$('#simprev');if(sp)sp.onclick=()=>{S.sim=true;renderResults()};return;
   }
+  const potOn=!!(S.potSel&&!S.sim&&potsKnown()[S.potSel]);
+  if(!potOn&&(M[R.x]?.pot||M[R.y]?.pot||M[R.lb]?.pot)){R.preset='gems';R.x='trial';R.y='likeAdj';R.lb='likeAdj'}
   const C=compute(R.minN),pr=PRESETS.find(p=>p.k===R.preset);
+  let C0=null;
+  if(potOn){const keep=S.potSel;S.potSel=null;C0=compute(1);S.potSel=keep;
+    for(const s of C.soups){const a=C.st[s.id],b=C0.st[s.id];if(a.like&&b.like)a.vsC={v:a.like.v-b.like.v,n:a.like.n};if(a.trial&&b.trial)a.vsT={v:a.trial.v-b.trial.v,n:a.trial.n}}}
   const ranked=C.soups.filter(s=>C.st[s.id].likeAdj).sort((a,b)=>C.st[b.id].likeAdj.v-C.st[a.id].likeAdj.v),top=ranked[0];
-  const opt=sel=>Object.entries(M).map(([k,m])=>`<option value="${k}"${k===sel?' selected':''}>${esc(m.l)}</option>`).join('');
+  const opt=sel=>Object.entries(M).filter(([k,m])=>potOn||!m.pot).map(([k,m])=>`<option value="${k}"${k===sel?' selected':''}>${esc(m.l)}</option>`).join('');
   const canReset=(S.owner&&S.mode==='shared')||S.mode==='local';
-  el.innerHTML=`<div class="rhead"><h2>${S.sim?'Simulated preview: ':''}${top?`Most liked so far: ${esc(top.n)}`:'Waiting for enough answers'}</h2>
+  const PK=potsKnown(),mine=myPotCodes().filter(c=>PK[c]),pot=S.potSel&&PK[S.potSel]&&!S.sim?PK[S.potSel]:null;
+  el.innerHTML=`${mine.length&&!S.sim?`<div class="potsel" role="group" aria-label="Whose results"><span class="small mute">Results for</span><button class="chip" data-pot="" aria-pressed="${!pot}">Everyone (the Soup Census)</button>${mine.map(c=>`<button class="chip" data-pot="${c}" aria-pressed="${pot&&pot.code===c}">${esc(PK[c].name)}</button>`).join('')}</div>`:''}
+  <div class="rhead"><h2>${S.sim?'Simulated preview: ':''}${pot?`<span class="kicker" style="display:block;font-size:26px">${esc(pot.name)} potluck</span>`:''}${top?`Most liked so far: ${esc(top.n)}`:'Waiting for enough answers'}</h2>
     <div class="figs"><div><b>${C.people}</b>people</div><div><b>${C.nRatings}</b>ratings</div><div><b>${C.nSets}</b>best–worst sets</div></div></div>
-  <p class="small" id="basis" style="margin:0 0 14px">${S.sim?'Simulated responses, for preview only. ':''}Based on <b>${C.people}</b> ${C.people===1?'person':'people'}${S.filter!=='all'?` in the selected group`:''}: ${C.nDone} finished the survey and ${C.people-C.nDone} ${C.people-C.nDone===1?'is':'are'} still in progress. Partial answers count toward each soup's numbers.${C.flagged.length&&!S.incFlag?` ${C.flagged.length} flagged ${C.flagged.length===1?'respondent is':'respondents are'} left out.`:''} ${S.sim?'':`Live: updates as answers arrive (last checked ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}).`}</p>
+  <p class="small" id="basis" style="margin:0 0 14px">${S.sim?'Simulated responses, for preview only. ':''}Based on <b>${C.people}</b> ${C.people===1?'person':'people'}${pot?' in this potluck':''}${S.filter!=='all'?`${pot?', filtered to':' in'} the selected group`:''}: ${C.nDone} finished the survey and ${C.people-C.nDone} ${C.people-C.nDone===1?'is':'are'} still in progress. Partial answers count toward each soup's numbers.${C.flagged.length&&!S.incFlag?` ${C.flagged.length} flagged ${C.flagged.length===1?'respondent is':'respondents are'} left out.`:''} ${S.sim?'':`Live: updates as answers arrive (last checked ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}).`}</p>
+  ${potOn?compareBlock(C,C0):''}
   <div class="ctrls"><label>Who answered<select id="flt">${filterOpts()}</select></label><label class="chk"><input type="checkbox" id="incf" ${S.incFlag?'checked':''}>Include flagged respondents (${C.flagged.length})</label>${S.backend!=='supabase'||S.owner?`<label class="chk"><input type="checkbox" id="sim" ${S.sim?'checked':''}>Show simulated data</label>`:''}</div>
-  <div class="chips" role="group" aria-label="Chart presets">${PRESETS.map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${R.preset===p.k}">${esc(p.l)}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Chart presets">${PRESETS.filter(p=>potOn||!p.pot).map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${R.preset===p.k}">${esc(p.l)}</button>`).join('')}</div>
   <div class="ctrls"><label>Across<select id="sx">${opt(R.x)}</select></label><label>Up<select id="sy">${opt(R.y)}</select></label><label>Minimum responses<input type="number" id="mn" min="1" max="100" value="${R.minN}" style="width:6em"></label></div>
   <div class="chartbox">${S.sim?'<span class="stamp">Simulated data, preview only</span>':''}<svg id="chart" role="img" aria-label="Soup chart"></svg></div>
   <p class="cap" id="cap"></p>
   <div class="cols"><div><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="rows"></div><p class="cap" id="few"></p></div>
   <div><h3>Response tracker</h3><div id="trk"></div><h3 style="margin-top:20px">Data quality</h3><div id="dq"></div></div></div>
   ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p></div>`:''}`;
+  for(const b of el.querySelectorAll('[data-pot]'))b.onclick=()=>{S.potSel=b.dataset.pot||null;renderResults()};
   for(const b of el.querySelectorAll('[data-p]'))b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.p);R.preset=p.k;R.x=p.x;R.y=p.y;R.lb=p.y;renderResults()};
   $('#sx').onchange=e=>{R.x=e.target.value;R.preset=null;renderResults()};
   $('#sy').onchange=e=>{R.y=e.target.value;R.preset=null;renderResults()};
@@ -862,7 +911,7 @@ function renderResults(){
   $('#flt').onchange=e=>{S.filter=e.target.value;renderResults()};
   $('#incf').onchange=e=>{S.incFlag=e.target.checked;renderResults()};
   $('#lb').onchange=e=>{R.lb=e.target.value;drawRows(C)};
-  $('#cap').textContent=(pr?pr.cap+' ':'')+`Axes cross at the median soup. Showing soups with at least ${R.minN} relevant response${R.minN===1?'':'s'}. Tap a soup for details.`;
+  $('#cap').textContent=(pr?pr.cap+' ':'')+`Axes cross at the median soup. Faded soups have fewer than ${FEW} responses, so treat their positions as rough. Tap a soup for details.`;
   drawRows(C);drawTracker(C);drawDQ(C);
   const c1=$('#csv1');if(c1){c1.onclick=()=>copy(csvResp());$('#csv2').onclick=()=>copy(csvBW())}
   const rs=$('#reset');if(rs)rs.onclick=askReset;
@@ -889,7 +938,8 @@ function drawChart(C,pr){
   for(const p of pts.slice().sort((a,b)=>C.st[b.s.id].raw.seen-C.st[a.s.id].raw.seen)){const cx=X(p.x),cy=Y(p.y),t=p.s.n.length>cut?p.s.n.slice(0,cut-1)+'…':p.s.n,tw=t.length*fs*.56,th=fs+2;
     for(const[dx,dy,an]of[[0,r+fs+1,'middle'],[0,-r-4,'middle'],[r+4,fs*.35,'start'],[-r-4,fs*.35,'end']]){const bx=an==='middle'?cx+dx-tw/2:an==='start'?cx+dx:cx+dx-tw,b={x:bx,y:cy+dy-fs,w:tw,h:th};if(!hit(b)){boxes.push(b);labels.push(`<text x="${cx+dx}" y="${cy+dy}" text-anchor="${an}" font-size="${fs}" fill="var(--ink)" pointer-events="none">${esc(t)}</text>`);break}}}
   for(const p of pts){const cx=X(p.x).toFixed(1),cy=Y(p.y).toFixed(1),s=p.s,ph=PHOTOS[s.id];
-    g+=`<g class="pt" tabindex="0" role="button" data-id="${esc(s.id)}" aria-label="${esc(s.n)}: ${esc(mX.l)} ${esc(mX.f(p.x))}, ${esc(mY.l)} ${esc(mY.f(p.y))}"><title>${esc(s.n)}</title>`+
+    const few=Math.min(C.st[s.id][xs].n??1e9,C.st[s.id][ys].n??1e9)<FEW;
+    g+=`<g class="pt" tabindex="0" role="button" data-id="${esc(s.id)}"${few?' opacity=".45"':''} aria-label="${esc(s.n)}: ${esc(mX.l)} ${esc(mX.f(p.x))}, ${esc(mY.l)} ${esc(mY.f(p.y))}${few?', fewer than 5 responses':''}"><title>${esc(s.n)}${few?' (fewer than 5 responses)':''}</title>`+
     (ph?`<clipPath id="c-${esc(s.id)}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${esc(ph.src)}" x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c-${esc(s.id)})"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--rim)"/><circle cx="${cx}" cy="${cy}" r="${r*.74}" fill="${col(s)}"/>`)+
     `<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--red)" stroke-width="1.2"/></g>`}
   svg.innerHTML=g+labels.join('');
@@ -904,9 +954,9 @@ function drawRows(C){
   const k=R.lb,m=M[k],list=C.soups.filter(s=>C.st[s.id][k]).sort((a,b)=>C.st[b.id][k].v-C.st[a.id][k].v);
   const vals=list.flatMap(s=>{const o=C.st[s.id][k];return[o.v,o.lo??o.v,o.hi??o.v]});
   const dom=m.dom||[Math.min(0,...vals),Math.max(...vals,.01)],P=v=>Math.max(0,Math.min(100,(v-dom[0])/(dom[1]-dom[0])*100)),rr=rankRanges(list,k,C);
-  $('#rows').innerHTML=list.length?list.map(s=>{const o=C.st[s.id][k];return `<button class="row" data-id="${esc(s.id)}"><span class="rk">${esc(rr[s.id])}</span><span class="nm">${esc(s.n)}</span><span class="track">${dom[0]<0&&dom[1]>0?`<i class="zero" style="left:${P(0)}%"></i>`:''}${o.lo!=null?`<i class="ci" style="left:${P(o.lo)}%;width:${P(o.hi)-P(o.lo)}%"></i>`:''}<i class="dot" style="left:${P(o.v)}%"></i></span><span class="val">${esc(m.f(o.v))}</span></button>`}).join(''):`<p class="mute">No soup has enough responses for this measure yet.</p>`;
+  $('#rows').innerHTML=list.length?list.map(s=>{const o=C.st[s.id][k];return `<button class="row" data-id="${esc(s.id)}"><span class="rk">${esc(rr[s.id])}</span><span class="nm">${esc(s.n)}</span><span class="track">${dom[0]<0&&dom[1]>0?`<i class="zero" style="left:${P(0)}%"></i>`:''}${o.lo!=null?`<i class="ci" style="left:${P(o.lo)}%;width:${P(o.hi)-P(o.lo)}%"></i>`:''}<i class="dot" style="left:${P(o.v)}%"></i></span><span class="val">${esc(m.f(o.v))}${o.n&&o.n<1e9?`<small class="nn${o.n<FEW?' few':''}">${o.n} resp.</small>`:''}</span></button>`}).join(''):`<p class="mute">No soup has enough responses for this measure yet.</p>`;
   const few=C.soups.length-list.length;
-  $('#few').textContent=`Left column: rank, or the range of ranks a soup could hold given its 95% confidence interval. Lines show those intervals.${few?` ${few} soup${few===1?'':'s'} not shown: fewer than ${R.minN} responses for this measure.`:''}`;
+  $('#few').textContent=`Left column: rank, or the range of ranks a soup could hold given its 95% confidence interval. Lines show those intervals; counts in red are under ${FEW} responses.${few?` ${few} soup${few===1?'':'s'} not shown: fewer than ${R.minN} responses for this measure.`:''}`;
   for(const b of document.querySelectorAll('#rows .row'))b.onclick=()=>openDetail(b.dataset.id,C);
 }
 function hbar(label,v,max,txt,red,mark){return `<div class="hb"><span>${esc(label)}</span><span class="t"><i class="${red?'r':''}" style="width:${max?Math.max(0,Math.min(100,v/max*100)):0}%"></i>${mark!=null?`<s style="left:${mark}%"></s>`:''}</span><span class="v">${esc(txt)}</span></div>`}
@@ -953,8 +1003,8 @@ async function copy(t){
 }
 const csvq=v=>`"${String(v??'').replace(/"/g,'""')}"`;
 function rids(){const m={};let i=0;for(const r of allDocs())m[r.u]='R'+String(++i).padStart(3,'0');return m}
-function csvResp(){const id=rids(),L=['respondent,soup,checklist,liking,interest,rating_position,scale_positive_first,grew_up,age,soup_frequency,diet,flagged'],lab={1:'have eaten',2:'heard of',3:'not heard of'};
-  for(const r of allDocs()){const pf=r.prof||{},fl=flagsOf(r).length?1:0;for(const[s,v]of Object.entries(r.scr||{})){const x=(r.a||{})[s]||{};L.push([id[r.u],csvq(soupById(s)?.n||s),lab[v]||'',x.l??'',x.i??'',x.p??'',r.dir??'',csvq(PROF.reg.o[pf.reg]??''),csvq(PROF.age.o[pf.age]??''),csvq(PROF.freq.o[pf.freq]??''),csvq((pf.diet||[]).map(i=>PROF.diet.o[i]).join('; ')),fl].join(','))}}return L.join('\n')}
+function csvResp(){const id=rids(),L=['respondent,soup,checklist,liking,interest,rating_position,scale_positive_first,grew_up,age,soup_frequency,diet,potlucks,flagged'],lab={1:'have eaten',2:'heard of',3:'not heard of'};
+  for(const r of allDocs()){const pf=r.prof||{},fl=flagsOf(r).length?1:0;for(const[s,v]of Object.entries(r.scr||{})){const x=(r.a||{})[s]||{};L.push([id[r.u],csvq(soupById(s)?.n||s),lab[v]||'',x.l??'',x.i??'',x.p??'',r.dir??'',csvq(PROF.reg.o[pf.reg]??''),csvq(PROF.age.o[pf.age]??''),csvq(PROF.freq.o[pf.freq]??''),csvq((pf.diet||[]).map(i=>PROF.diet.o[i]).join('; ')),csvq((r.pots||[]).join(' ')),fl].join(','))}}return L.join('\n')}
 function csvBW(){const id=rids(),n=x=>csvq(soupById(x)?.n||x),L=['respondent,soup_1,soup_2,soup_3,soup_4,most,least'];for(const r of allDocs())for(const b of(r.bw||[]))if(Array.isArray(b[0]))L.push([id[r.u],...b[0].map(n),n(b[1]),n(b[2])].join(','));return L.join('\n')}
 
 /* ---------- reset (organizer) ---------- */
@@ -985,6 +1035,55 @@ async function doReset(say){
   }
   S.me=null;S.cur=null;S.started=false;S.extra=null;S.scrPage=null;S.pageKey=null;S.profSel=null;S.sim=false;
   status('All data was reset.');route();
+}
+
+function compareBlock(C,C0){
+  const rows=C.soups.filter(s=>C.st[s.id].vsC).map(s=>({s,d:C.st[s.id].vsC.v,n:C.st[s.id].like.n,us:C.st[s.id].like.v,all:C0.st[s.id].like.v}));
+  const tr=C.soups.filter(s=>C.st[s.id].vsT).map(s=>({s,d:C.st[s.id].vsT.v}));
+  if(!rows.length&&!tr.length)return `<div class="card" style="margin-bottom:18px"><h3 style="font-size:24px">How you compare with the census</h3><p class="mute" style="margin:0">Comparisons appear once members have rated soups that the census has ratings for too.</p></div>`;
+  const li=(r)=>`<li><b>${esc(r.s.n)}</b> <span class="small mute">you ${sgn(r.us)} vs. everyone ${sgn(r.all)}${r.n<FEW?` · ${r.n} rating${r.n===1?'':'s'}`:''}</span></li>`;
+  /* order by a shrunken difference so one-off ratings don't crowd out soups more members rated */
+  const w=r=>r.d*r.n/(r.n+2);
+  const up=rows.filter(r=>r.d>0).sort((a,b)=>w(b)-w(a)).slice(0,5),dn=rows.filter(r=>r.d<0).sort((a,b)=>w(a)-w(b)).slice(0,5);
+  const tmore=tr.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,3);
+  const agree=rows.length>=3?(()=>{const a=rows.map(r=>r.us),b=rows.map(r=>r.all),ma=mean(a),mb=mean(b);let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return da&&db?n/Math.sqrt(da*db):null})():null;
+  const agreeTxt=agree==null?'':agree>.7?'Your group’s taste lines up closely with the census.':agree>.4?'Your group mostly agrees with the census, with some strong opinions of its own.':agree>0?'Your group’s taste only loosely follows the census.':'Your group’s taste runs against the census.';
+  return `<div class="card" style="margin-bottom:18px"><h3 style="font-size:26px;margin-bottom:4px">How you compare with the census</h3><p class="small mute" style="margin:0 0 10px">${agreeTxt} Average liking on the −3 to +3 scale. Differences based on one or two ratings are mostly noise.</p>
+  <div class="cols" style="margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px">
+  <div><h4 style="margin:0 0 6px">You like more than everyone else</h4>${up.length?`<ol style="margin:0;padding-left:20px">${up.map(li).join('')}</ol>`:'<p class="small mute">None yet.</p>'}</div>
+  <div><h4 style="margin:0 0 6px">You like less than everyone else</h4>${dn.length?`<ol style="margin:0;padding-left:20px">${dn.map(li).join('')}</ol>`:'<p class="small mute">None yet.</p>'}</div>
+  ${tmore.length?`<div><h4 style="margin:0 0 6px">More of you have eaten</h4><ol style="margin:0;padding-left:20px">${tmore.map(r=>`<li><b>${esc(r.s.n)}</b> <span class="small mute">${M.vsT.f(r.d)} vs. the census</span></li>`).join('')}</ol></div>`:''}
+  </div><div class="btns" style="margin-top:12px"><button class="chip" data-p="crew">See it on the chart</button></div></div>`;
+}
+
+/* ---------- potluck view ---------- */
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Select and copy the text'}setTimeout(()=>{btn.textContent='Copy'},2500)}
+function renderPotluck(){
+  const el=$('#v-potluck');const w=waiting();if(w){el.innerHTML=w;return}
+  const PK=potsKnown(),mine=myPotCodes(),made=new Set((S.me?.made||[]).map(m=>m.c)),ro=S.mode==='readonly';
+  const inv=S.invite?PK[S.invite]:null;
+  const invHtml=S.invite?(inv?(mine.includes(S.invite)?`<div class="invite"><h3>You're in ${esc(inv.name)}</h3><p style="margin:0">Your answers count toward this potluck's results.</p><div class="btns"><button class="btn" data-see="${inv.code}">See this potluck's results</button></div></div>`
+      :`<div class="invite"><h3>You're invited to ${esc(inv.name)}</h3><p style="margin:0">It's a soup potluck: everyone takes the same short survey, and this group's results include only the people who joined with the link. ${inv.members} ${inv.members===1?'person has':'people have'} joined so far. Your answers also count toward the full Soup Census.</p><div class="btns"><button class="btn" id="joinbtn"${ro?' disabled':''}>Join ${esc(inv.name)}</button></div></div>`)
+    :`<div class="invite"><h3>Potluck not found</h3><p style="margin:0">That link doesn't match a potluck. Check that the whole link was copied. Potlucks also disappear if the organizer resets all data.</p></div>`):'';
+  el.innerHTML=`<h2 style="font-size:clamp(30px,5vw,44px)">Potlucks</h2><p class="kicker" style="margin-top:4px">Soup results for just your crew</p>
+  <p class="mute" style="max-width:62ch">Start a potluck and send the link to friends. Everyone takes the same survey, and the potluck's results include only the people who joined with your link. Answers still count toward the full Soup Census too, and each person only takes the survey once, however many potlucks they join.</p>
+  ${invHtml}
+  <div class="potgrid"><div><h3 style="font-size:26px;margin-bottom:10px">Your potlucks</h3>
+  ${mine.length?mine.map(c=>{const p=PK[c];const link=potLink(c);return `<div class="potcard"><h3>${esc(p?p.name:'Potluck '+c)}</h3><p class="small mute" style="margin:0">${p?`${p.members} member${p.members===1?'':'s'}`:'Waiting for the potluck to load'}${made.has(c)?' · you started it':''} · code <b>${c}</b></p>
+    ${link?`<div class="linkbox"><input type="text" readonly value="${esc(link)}" aria-label="Invite link"><button class="sbtn" data-copy="${esc(link)}">Copy</button></div>`:`<p class="small" style="margin:8px 0 0">Share this page with friends and have them enter the code <b>${c}</b> under "Join with a code".</p>`}
+    <div class="btns" style="margin-top:12px"><button class="btn ghost" data-see="${c}">See results</button><button class="lnk" data-leave="${c}">Leave</button></div></div>`}).join(''):'<p class="mute">You haven\'t joined any potlucks yet.</p>'}</div>
+  <div><div class="card"><h3 style="font-size:26px;margin-bottom:6px">Start a potluck</h3><form id="potf"><label>Potluck name <span>Something your friends will recognize. Only people with the link see it.</span><input type="text" id="potn" maxlength="50" placeholder="Sunday supper crew" autocomplete="off" required></label><div class="btns"><button class="btn" type="submit"${ro?' disabled':''}>Start a potluck</button></div><p class="cap" id="potmsg" role="status"></p></form></div>
+  <div class="card" style="margin-top:16px"><h3 style="font-size:22px;margin-bottom:6px">Join with a code</h3><form id="codef"><label>Potluck code<input type="text" id="codein" maxlength="8" autocomplete="off" autocapitalize="none" spellcheck="false"></label><div class="btns"><button class="btn ghost" type="submit"${ro?' disabled':''}>Join</button></div><p class="cap" id="codemsg" role="status"></p></form></div></div></div>`;
+  const jb=$('#joinbtn');if(jb)jb.onclick=()=>{joinPot(S.invite);location.hash=S.me.prof?'#results':'#survey'};
+  for(const b of el.querySelectorAll('[data-see]'))b.onclick=()=>{S.potSel=b.dataset.see;S.invite=null;location.hash='#results'};
+  for(const b of el.querySelectorAll('[data-copy]'))b.onclick=()=>copyText(b.dataset.copy,b);
+  for(const b of el.querySelectorAll('[data-leave]'))b.onclick=()=>{S.me.pots=(S.me.pots||[]).filter(x=>x!==b.dataset.leave);if(S.potSel===b.dataset.leave)S.potSel=null;saveMe();renderPotluck()};
+  $('#potf').onsubmit=e=>{e.preventDefault();const n=$('#potn').value.trim();if(!n){$('#potmsg').textContent='Give your potluck a name.';return}
+    if(S.mode==='shared'&&!S.meLoaded){$('#potmsg').textContent='Still loading. Try again in a moment.';return}
+    ensureMe();const c=newPotCode();S.me.made=[...(S.me.made||[]),{c,n:n.slice(0,50),t:now()}];S.me.pots=[...new Set([...(S.me.pots||[]),c])];S.started=true;saveMe();S.potSel=c;renderPotluck();
+    const l=potLink(c);$('#potmsg')&&($('#potmsg').textContent='');status(l?`${n} is ready. Copy its link from "Your potlucks" and send it to your friends.`:`${n} is ready. Its code is ${c}.`)};
+  $('#codef').onsubmit=e=>{e.preventDefault();const c=$('#codein').value.trim().toLowerCase();if(!POT_RE.test(c)){$('#codemsg').textContent='Codes are 8 letters and numbers.';return}
+    if(!PK[c]){$('#codemsg').textContent='No potluck has that code.';return}joinPot(c);renderPotluck()};
 }
 
 /* ---------- recipe box ---------- */
@@ -1177,7 +1276,7 @@ async function startStore(db,user,uid){
   db.collection('responses').onSnapshot(snap=>{
     const all={};for(const d of snap.docs)if(d.exists)all[d.id]=d.data();S.all=all;
     if(!snap.metadata.fromCache)S.respLoaded=true;
-    if(!S.meLoaded)tryLoad();else if(isView('results'))refreshResults();
+    if(!S.meLoaded)tryLoad();else if(isView('results'))refreshResults();else if(isView('potluck')&&!$('#v-potluck').contains(document.activeElement))renderPotluck();
   },e=>{clearTimeout(S.slow);if(!S.meLoaded)goLocal('The shared census couldn’t be loaded, so answers are being kept in this browser only.')});
   db.collection('suggestions').onSnapshot(snap=>{
     const m={};for(const d of snap.docs)if(d.exists)m[d.id]=d.data();S.sugg=m;if(!snap.metadata.fromCache)S.suggLoaded=true;
@@ -1190,7 +1289,10 @@ async function startStore(db,user,uid){
   },()=>{});
 }
 $('#credits').innerHTML=Object.entries(PHOTOS).map(([id,p])=>{const s=BASE.find(x=>x.id===id);return `<li><b>${esc(s?s.n:id)}</b>: ${esc(p.by)}, ${esc(p.lic)}${/^https:\/\//.test(p.u)?` (<a href="${esc(p.u)}">source</a>)`:''}</li>`}).join('');
-window.addEventListener('hashchange',()=>{S.focus=false;route();window.scrollTo(0,0)});
+(()=>{let c=null;try{c=new URLSearchParams(location.search).get('pot')}catch(e){}
+  const h=(location.hash.match(/^#pot-([a-z0-9]{8})$/)||[])[1];c=(c||h||'').toLowerCase();
+  if(POT_RE.test(c)){S.invite=c;try{history.replaceState(null,'',location.pathname+'#potluck')}catch(e){location.hash='#potluck'}if(location.hash!=='#potluck')location.hash='#potluck'}})();
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#pot-([a-z0-9]{8})$/);if(m&&POT_RE.test(m[1])){S.invite=m[1];location.hash='#potluck';return}S.focus=false;route();window.scrollTo(0,0)});
 route();
 connect();
 }
