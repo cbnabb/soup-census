@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Soup Census</title>
-<meta name="soup-census-version" content="2026-12-16.8">
+<meta name="soup-census-version" content="2026-12-17.1">
 <meta name="claude:search" content="A crowd survey of soup opinion, styled like a retro diner menu. People tick which soups they have eaten or heard of, rate the ones they know, pick favorites and least favorites in sets of four, and answer three profile questions. Combined answers form an interactive soup matrix and leaderboard, and a recipe box links to recipe and video searches for every soup.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +158,74 @@ select,input[type=number],input[type=text],textarea{font-size:16px;min-height:44
 .hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 .blk{margin-bottom:26px}.blk h4{margin:0 0 8px;font-size:16px}
 .tools{margin-top:34px;padding-top:20px;border-top:2px dotted var(--line)}
+</style>
+<style>
+:root{--g1:light-dark(#008c74,#2fa98f);--g2:light-dark(#b97c00,#c48a17);--lk1:light-dark(#6fbfad,#2a6a5d);--lk2:light-dark(#2b957f,#3fa58e);--lk3:light-dark(#0c6a57,#8be0cc);--dl1:light-dark(#e08a80,#7a3a36);--dl2:light-dark(#c94f4a,#bb504b);--dl3:light-dark(#9a1f24,#ff8a7d);--neu:light-dark(#d9d1c3,#4a3e3b);--grid:light-dark(#efe1c8,#3a2b29)}
+.scroll{overflow-x:auto}
+.rtabs{display:flex;gap:2px;overflow-x:auto;border-bottom:2px solid var(--line);margin:18px 0 20px;scrollbar-width:none}
+.rtabs::-webkit-scrollbar{display:none}
+.rtabs button{flex:none;min-height:44px;padding:8px 14px;border:0;background:none;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.rtabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
+.lbwrap{max-width:820px;margin-top:30px}.lbwrap h3{font-size:28px;margin-bottom:10px}
+.viz{margin-bottom:40px}
+.vhead h3{font-size:clamp(22px,3.4vw,28px);margin-bottom:4px}.vhead p{margin:0 0 12px;max-width:70ch}
+.vfoot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:8px}
+.dlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0 12px}
+.dlegend span{display:inline-flex;align-items:center;gap:6px}.dlegend i{width:12px;height:12px;border-radius:3px;display:inline-block}.dlegend i.kd{border-radius:50%}
+.divrows,.dumbs{display:grid;gap:2px;max-width:900px}
+.drow,.dumb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:4px 12px;align-items:center;padding:7px 6px;border:0;background:none;text-align:left;width:100%;border-radius:6px}
+.drow:hover,.dumb:hover{background:var(--hi)}
+.dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.dn small.few{color:var(--red);font-size:11px}
+.dv{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.dtrack{position:relative;height:18px}
+.dtrack i{position:absolute;top:0;bottom:0;box-shadow:inset 1px 0 0 var(--paper),inset -1px 0 0 var(--paper)}
+.dtrack i:nth-of-type(1){border-radius:4px 0 0 4px}.dtrack i:last-child{border-radius:0 4px 4px 0}
+.dtrack .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink);opacity:.35;z-index:1}
+.dots{display:grid;max-width:900px}
+.dotrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--grid)}
+.dotrow.hdr,.dotrow.axis{border:0;padding-top:0;padding-bottom:0}.dotrow.hdr .dtrk,.dotrow.axis .dtrk{height:18px}
+.dtrk{position:relative;height:16px}
+.dtrk .ci{position:absolute;top:7px;height:2px;background:var(--mute);opacity:.55;border-radius:1px}
+.dtrk .dot{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--g1);box-shadow:0 0 0 2px var(--paper);z-index:2}
+.dtrk .dot.dim{opacity:.45}.dtrk .dot.g2{background:var(--g2)}
+.dtrk .rl{position:absolute;top:-9px;bottom:-9px;border-left:1.5px dashed var(--mute);opacity:.6}
+.dtrk em{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--mute);font-style:normal;white-space:nowrap;bottom:2px}
+.dotrow.axis em:first-child,.dumb.axis em:first-child{transform:none}.dotrow.axis em:last-child,.dumb.axis em:last-child{transform:translateX(-100%)}
+.dumb.axis{padding-top:0;padding-bottom:0}.dumb.axis:hover{background:none}.dumb.axis .dtrk{height:18px}
+.dtrk .link{position:absolute;top:7px;height:2px;background:var(--mute);opacity:.45}
+.regs{display:grid;max-width:900px}
+.rg,.rgh{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--grid)}
+.rgh{border:0;font-size:13px;color:var(--mute);padding-bottom:2px}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:8px;align-items:center}.rb::before{display:none}
+.rb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.btrk{height:14px;position:relative;border-left:1px solid var(--line)}.btrk i{display:block;height:100%;background:var(--g1);border-radius:0 4px 4px 0;max-width:100%}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:560px;height:230px;align-items:end}
+.col4,.hb2{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;text-align:center;gap:6px;border-radius:6px}
+.cbar,.hbar{display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.cbar i{width:24px;background:var(--g1);border-radius:4px 4px 0 0}.cbar i.neg{background:var(--dl2)}
+.cl{font-size:13px;line-height:1.25}.cl small{display:block;color:var(--mute)}
+.cv{font-size:14px;font-variant-numeric:tabular-nums}
+.hist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;height:210px;align-items:end;max-width:760px}
+.hbar i{width:100%;max-width:24px;background:var(--neu);border-radius:4px 4px 0 0}
+.hb2.me .hbar i{background:var(--g1)}
+.hv{font-size:12px;color:var(--mute);min-height:1.2em}.hb2.me .hv{color:var(--ink);font-weight:700}
+.hl{font-size:11px;color:var(--mute);white-space:nowrap}
+.youstat{font-size:18px;margin:4px 0}.youstat b{font-family:var(--df);font-weight:400;font-size:42px;color:var(--red);margin-right:6px}
+.sub{margin:16px 0 4px;font-size:15px}
+.dtab{border-collapse:collapse;font-size:13.5px;width:100%;margin-top:10px}.dtab th,.dtab td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}.dtab th{color:var(--mute);font-weight:600}
+.tbtn{padding:6px 0}
+.dotrow:focus-visible,.rg:focus-visible,.col4:focus-visible,.hb2:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#tip{position:fixed;z-index:50;display:none;max-width:260px;padding:8px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;white-space:pre-line;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#tip::first-line{font-weight:700}
+@media(max-width:640px){
+  .drow,.dumb{grid-template-columns:minmax(0,1fr) 3em}.drow .dn,.dumb .dn{grid-column:1/-1}
+  .dotrow{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.8em;gap:8px}.dotrow .dn{white-space:normal;font-size:14px;line-height:1.2}
+  .rg{grid-template-columns:minmax(0,1fr);gap:4px}.rgh{display:none}
+  .rb{grid-template-columns:5.6em minmax(0,1fr) 3em}.rb::before{display:block;content:attr(data-l);font-size:12.5px;color:var(--mute)}
+  .hb2:nth-child(even) .hl{visibility:hidden}
+  .dumb.axis>span:first-child{display:none}
+  .cols4{height:200px;gap:8px}
+}
 </style>
 <section id="v-results" class="hide" aria-label="Results"></section>
 
@@ -819,7 +887,7 @@ const PRESETS=[
   {k:'crew',l:'Us vs. the census',x:'vsT',y:'vsC',pot:true,q:['Loved more here, eaten less','Our signature soups','Not our thing','Eaten more here, loved less'],cap:'Each soup’s position is this potluck minus the full census. Up means your group likes it more than everyone else does; right means more of your group has eaten it.'},
   {k:'cur',l:'Curiosity',x:'aware',y:'curious',q:['Unknown but intriguing','Known and wanted','Unknown, low interest','Known, not tempting'],cap:'Interest comes only from people who haven’t eaten the soup.'}
 ];
-const R={preset:'gems',x:'trial',y:'likeAdj',minN:1,lb:'likeAdj'};const FEW=5;
+const R={preset:'gems',x:'trial',y:'likeAdj',minN:1,lb:'likeAdj',tab:'matrix'};const FEW=5;
 
 function allDocs(){
   if(S.sim)return simData();
@@ -955,29 +1023,41 @@ function renderResults(){
   <p class="small" id="basis" style="margin:0 0 14px">${S.sim?'Simulated responses, for preview only. ':''}Based on <b>${C.people}</b> ${C.people===1?'person':'people'}${pot?' in this potluck':''}${S.filter!=='all'?`${pot?', filtered to':' in'} the selected group`:''}: ${C.nDone} finished the survey and ${C.people-C.nDone} ${C.people-C.nDone===1?'is':'are'} still in progress. Partial answers count toward each soup's numbers.${C.flagged.length&&!S.incFlag?` ${C.flagged.length} flagged ${C.flagged.length===1?'respondent is':'respondents are'} left out.`:''} ${S.sim?'':`Live: updates as answers arrive (last checked ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}).`}</p>
   ${potOn?compareBlock(C,C0):''}
   <div class="ctrls"><label>Who answered<select id="flt">${filterOpts()}</select></label><label class="chk"><input type="checkbox" id="incf" ${S.incFlag?'checked':''}>Include flagged respondents (${C.flagged.length})</label>${S.backend!=='supabase'||S.owner?`<label class="chk"><input type="checkbox" id="sim" ${S.sim?'checked':''}>Show simulated data</label>`:''}</div>
-  <div class="chips" role="group" aria-label="Chart presets">${PRESETS.filter(p=>potOn||!p.pot).map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${R.preset===p.k}">${esc(p.l)}</button>`).join('')}</div>
+  <div class="rtabs" role="tablist" aria-label="Result views">${RTABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${R.tab===k}">${l}</button>`).join('')}</div>
+  <div id="rtab" role="tabpanel"></div>
+
+  ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p>${S.backend==='supabase'&&S.owner?'<h3 style="margin-top:24px">Feedback inbox</h3><div id="inbox"></div>':''}</div>`:''}`;
+  for(const b of el.querySelectorAll('[data-pot]'))b.onclick=()=>{S.potSel=b.dataset.pot||null;renderResults()};
+  const sm=$('#sim');if(sm)sm.onchange=e=>{S.sim=e.target.checked;renderResults()};
+  $('#flt').onchange=e=>{S.filter=e.target.value;renderResults()};
+  $('#incf').onchange=e=>{S.incFlag=e.target.checked;renderResults()};
+  const body=$('#rtab');if(S.ro){S.ro.disconnect();S.ro=null}tipHide();
+  for(const b of el.querySelectorAll('[data-tab]'))b.onclick=()=>{R.tab=b.dataset.tab;renderResults()};
+  for(const b of el.querySelectorAll('.cmpbox [data-p]'))b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.p);R.tab='matrix';R.preset=p.k;R.x=p.x;R.y=p.y;R.lb=p.y;renderResults()};
+  if(R.tab==='matrix'){
+    body.innerHTML=`  <div class="chips" role="group" aria-label="Chart presets">${PRESETS.filter(p=>potOn||!p.pot).map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${R.preset===p.k}">${esc(p.l)}</button>`).join('')}</div>
   <div class="ctrls"><label>Across<select id="sx">${opt(R.x)}</select></label><label>Up<select id="sy">${opt(R.y)}</select></label><label>Minimum responses<input type="number" id="mn" min="1" max="100" value="${R.minN}" style="width:6em"></label></div>
   <div class="chartbox">${S.sim?'<span class="stamp">Simulated data, preview only</span>':''}<svg id="chart" role="img" aria-label="Soup chart"></svg></div>
   <p class="cap" id="cap"></p>
   <div class="mdefs">${mdefHtml(R.x,'Across (left to right)')}${mdefHtml(R.y,'Up (bottom to top)')}</div>
-  <div class="cols"><div><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="lbdef"></div><div id="rows"></div><p class="cap" id="few"></p></div>
-  <div><h3>Response tracker</h3><div id="trk"></div><h3 style="margin-top:20px">Data quality</h3><div id="dq"></div></div></div>
-  ${S.owner||S.mode==='local'?`<div class="tools"><h3>Organizer tools</h3><p class="small mute">Only you see this section.</p><div class="btns">${S.sim?'':'<button class="btn ghost" id="csv1">Copy responses (CSV)</button><button class="btn ghost" id="csv2">Copy best–worst sets (CSV)</button>'}${canReset?'<button class="btn" id="reset">Reset all data</button>':''}</div><p class="cap" id="toolmsg" role="status"></p>${S.backend==='supabase'&&S.owner?'<h3 style="margin-top:24px">Feedback inbox</h3><div id="inbox"></div>':''}</div>`:''}`;
-  for(const b of el.querySelectorAll('[data-pot]'))b.onclick=()=>{S.potSel=b.dataset.pot||null;renderResults()};
+  <div class="lbwrap"><h3>Leaderboard</h3><div class="ctrls"><label>Rank by<select id="lb">${opt(R.lb)}</select></label></div><div id="lbdef"></div><div id="rows"></div><p class="cap" id="few"></p></div>`;
   for(const b of el.querySelectorAll('[data-p]'))b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.p);R.preset=p.k;R.x=p.x;R.y=p.y;R.lb=p.y;renderResults()};
-  $('#sx').onchange=e=>{R.x=e.target.value;R.preset=null;renderResults()};
-  $('#sy').onchange=e=>{R.y=e.target.value;R.preset=null;renderResults()};
-  $('#mn').onchange=e=>{R.minN=Math.max(1,Math.min(100,+e.target.value||1));renderResults()};
-  const sm=$('#sim');if(sm)sm.onchange=e=>{S.sim=e.target.checked;renderResults()};
-  $('#flt').onchange=e=>{S.filter=e.target.value;renderResults()};
-  $('#incf').onchange=e=>{S.incFlag=e.target.checked;renderResults()};
-  $('#lb').onchange=e=>{R.lb=e.target.value;drawRows(C)};
-  $('#cap').textContent=(pr?pr.cap+' ':'')+`The lines cross at the middle soup on each measure, so the four corners compare soups with each other rather than with fixed cutoffs. Faded soups have fewer than ${FEW} responses, so treat their positions as rough. Tap a soup for details.`;
-  drawRows(C);drawTracker(C);drawDQ(C);
+    $('#sx').onchange=e=>{R.x=e.target.value;R.preset=null;renderResults()};
+    $('#sy').onchange=e=>{R.y=e.target.value;R.preset=null;renderResults()};
+    $('#mn').onchange=e=>{R.minN=Math.max(1,Math.min(100,+e.target.value||1));renderResults()};
+    $('#lb').onchange=e=>{R.lb=e.target.value;drawRows(C)};
+    $('#cap').textContent=(pr?pr.cap+' ':'')+`The lines cross at the middle soup on each measure, so the four corners compare soups with each other rather than with fixed cutoffs. Faded soups have fewer than ${FEW} responses, so treat their positions as rough. Tap a soup for details.`;
+    drawRows(C);
+  }
+  else if(R.tab==='love')drawLove(C,body);
+  else if(R.tab==='patterns')drawPatterns(C,body);
+  else if(R.tab==='groups')drawGroups(C,body);
+  else if(R.tab==='you')drawYou(C,body);
+  else{body.innerHTML=`<div class="cols" style="margin-top:0"><div><h3>Response tracker</h3><div id="trk"></div></div><div><h3>Data quality</h3><div id="dq"></div></div></div>`;drawTracker(C);drawDQ(C)}
   const c1=$('#csv1');if(c1){c1.onclick=()=>copy(csvResp());$('#csv2').onclick=()=>copy(csvBW())}
   const rs=$('#reset');if(rs)rs.onclick=askReset;
   if($('#inbox'))loadInbox();
-  const svg=$('#chart');if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(()=>drawChart(C,pr));S.ro.observe(svg);
+  const svg=$('#chart');if(svg){S.ro=new ResizeObserver(()=>drawChart(C,pr));S.ro.observe(svg)}
 }
 function drawChart(C,pr){
   const svg=$('#chart');if(!svg)return;const W=svg.clientWidth||600,H=Math.round(W<520?Math.max(360,W*1.18):Math.max(380,Math.min(W*.92,700)));svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -1111,12 +1191,164 @@ function compareBlock(C,C0){
   const tmore=tr.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,3);
   const agree=rows.length>=3?(()=>{const a=rows.map(r=>r.us),b=rows.map(r=>r.all),ma=mean(a),mb=mean(b);let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return da&&db?n/Math.sqrt(da*db):null})():null;
   const agreeTxt=agree==null?'':agree>.7?'Your group’s taste lines up closely with the census.':agree>.4?'Your group mostly agrees with the census, with some strong opinions of its own.':agree>0?'Your group’s taste only loosely follows the census.':'Your group’s taste runs against the census.';
-  return `<div class="card" style="margin-bottom:18px"><h3 style="font-size:26px;margin-bottom:4px">How you compare with the census</h3><p class="small mute" style="margin:0 0 10px">${agreeTxt} Average liking on the −3 to +3 scale. Differences based on one or two ratings are mostly noise.</p>
+  return `<div class="card cmpbox" style="margin-bottom:18px"><h3 style="font-size:26px;margin-bottom:4px">How you compare with the census</h3><p class="small mute" style="margin:0 0 10px">${agreeTxt} Average liking on the −3 to +3 scale. Differences based on one or two ratings are mostly noise.</p>
   <div class="cols" style="margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px">
   <div><h4 style="margin:0 0 6px">You like more than everyone else</h4>${up.length?`<ol style="margin:0;padding-left:20px">${up.map(li).join('')}</ol>`:'<p class="small mute">None yet.</p>'}</div>
   <div><h4 style="margin:0 0 6px">You like less than everyone else</h4>${dn.length?`<ol style="margin:0;padding-left:20px">${dn.map(li).join('')}</ol>`:'<p class="small mute">None yet.</p>'}</div>
   ${tmore.length?`<div><h4 style="margin:0 0 6px">More of you have eaten</h4><ol style="margin:0;padding-left:20px">${tmore.map(r=>`<li><b>${esc(r.s.n)}</b> <span class="small mute">${M.vsT.f(r.d)} vs. the census</span></li>`).join('')}</ol></div>`:''}
   </div><div class="btns" style="margin-top:12px"><button class="chip" data-p="crew">See it on the chart</button></div></div>`;
+}
+
+/* ---------- more results: tabs and analyses ---------- */
+const SOUP_TAGS={"gumbo":"us rice word","bun-bo-hue":"vn noodle beef place","cocido":"es bean","menudo":"mx beef corn breakfast word","wonton":"cn dump pork word","mee-soto":"my noodle chicken","rawon":"beef word","sancocho":"","harira":"tomato bean holiday","banh-canh":"vn noodle","ramen":"jp noodle word","bouillabaisse":"fr sea","lagman":"noodle word","lobster-bisque":"fr sea creamy","pho":"vn noodle beef breakfast","laksa":"noodle coconut","pozole":"mx corn","sop-konro":"beef","borscht":"beet","french-onion":"fr bread place","matzo-ball":"dump chicken holiday","galbitang":"kr beef","zurek":"sour egg holiday ferm","oxtail":"beef","vori-vori":"dump chicken","avgolemono":"egg chicken","tortilla":"mx tomato","goulash":"beef","chili":"us","samgyetang":"kr chicken rice","kharcho":"beef rice","sopa-de-lima":"mx chicken","chicken-noodle":"chicken noodle","portuguese-bean":"us bean tomato pork place","minestrone":"it word","black-bean":"bean","ajiaco":"chicken corn","clam-chowder":"us sea creamy","split-pea":"bean green","corn-chowder":"us corn creamy","broccoli-cheddar":"us creamy","red-pepper":"","beef-barley":"beef","caldo-de-res":"mx beef corn","sinigang":"sour word","herbal-chicken":"cn chicken","cream-of-mushroom":"creamy","cream-of-crab":"us sea creamy","bak-kut-teh":"pork breakfast","tomato":"tomato","caldo-verde":"green pork","zuppa-toscana":"creamy pork place","pumpkin":"","beef-udon":"jp noodle beef","vegetable":"","tom-yum":"sour","sausage":"pork","kimchi-jjigae":"kr ferm pork","lentil":"bean","lohikeitto":"sea creamy","potato-leek":"fr","tom-kha-gai":"coconut chicken","clam-miso":"jp sea ferm","cauliflower":"","gazpacho":"cold tomato bread","egg-drop":"cn egg","miso":"jp ferm breakfast","italian-wedding":"dump place","hot-and-sour":"cn sour","mulligatawny":"word","egusi":"","okroshka":"cold egg","tortellini-brodo":"it dump","sundubu":"kr egg word","tteokguk":"kr egg holiday","pepper-soup":"","groundnut":"","callaloo":"green coconut word","chupe":"sea egg","solyanka":"sour","shchi":"","cullen-skink":"sea creamy place word","scotch-broth":"place","ribollita":"it bean bread word","pasta-fagioli":"it bean","manhattan-chowder":"us sea tomato place","she-crab":"us sea creamy","sopa-de-ajo":"egg bread","fasolada":"bean","ash-reshteh":"noodle bean word","yayla":"rice","molokhia":"green","bun-rieu":"vn noodle sea tomato","khao-soi":"noodle coconut","tinola":"chicken word","rasam":"tomato","thukpa":"noodle","beef-noodle-tw":"noodle beef place","birria":"mx","potato":"creamy","beer-cheese":"us creamy","cioppino":"us sea tomato","sopa-de-fideo":"mx noodle tomato","mohinga":"noodle sea breakfast","tarator":"cold word","chlodnik":"cold beet","navy-bean":"us bean"};
+const SOUP_REGION={"wonton":"East Asia","egg-drop":"East Asia","hot-and-sour":"East Asia","herbal-chicken":"East Asia","galbitang":"East Asia","samgyetang":"East Asia","kimchi-jjigae":"East Asia","sundubu":"East Asia","tteokguk":"East Asia","ramen":"East Asia","beef-udon":"East Asia","clam-miso":"East Asia","miso":"East Asia","beef-noodle-tw":"East Asia","pho":"Southeast Asia","bun-bo-hue":"Southeast Asia","banh-canh":"Southeast Asia","bun-rieu":"Southeast Asia","tom-yum":"Southeast Asia","tom-kha-gai":"Southeast Asia","khao-soi":"Southeast Asia","laksa":"Southeast Asia","mee-soto":"Southeast Asia","bak-kut-teh":"Southeast Asia","rawon":"Southeast Asia","sop-konro":"Southeast Asia","sinigang":"Southeast Asia","tinola":"Southeast Asia","mohinga":"Southeast Asia","rasam":"South Asia and the Himalayas","mulligatawny":"South Asia and the Himalayas","thukpa":"South Asia and the Himalayas","harira":"Middle East and North Africa","molokhia":"Middle East and North Africa","ash-reshteh":"Middle East and North Africa","yayla":"Middle East and North Africa","borscht":"Eastern Europe and Central Asia","zurek":"Eastern Europe and Central Asia","okroshka":"Eastern Europe and Central Asia","solyanka":"Eastern Europe and Central Asia","shchi":"Eastern Europe and Central Asia","chlodnik":"Eastern Europe and Central Asia","tarator":"Eastern Europe and Central Asia","goulash":"Eastern Europe and Central Asia","kharcho":"Eastern Europe and Central Asia","lagman":"Eastern Europe and Central Asia","matzo-ball":"Eastern Europe and Central Asia","cocido":"Western and Southern Europe","gazpacho":"Western and Southern Europe","sopa-de-ajo":"Western and Southern Europe","bouillabaisse":"Western and Southern Europe","french-onion":"Western and Southern Europe","lobster-bisque":"Western and Southern Europe","potato-leek":"Western and Southern Europe","minestrone":"Western and Southern Europe","ribollita":"Western and Southern Europe","pasta-fagioli":"Western and Southern Europe","tortellini-brodo":"Western and Southern Europe","avgolemono":"Western and Southern Europe","fasolada":"Western and Southern Europe","caldo-verde":"Western and Southern Europe","lohikeitto":"Western and Southern Europe","cullen-skink":"Western and Southern Europe","scotch-broth":"Western and Southern Europe","menudo":"Latin America and the Caribbean","pozole":"Latin America and the Caribbean","tortilla":"Latin America and the Caribbean","sopa-de-lima":"Latin America and the Caribbean","caldo-de-res":"Latin America and the Caribbean","birria":"Latin America and the Caribbean","sopa-de-fideo":"Latin America and the Caribbean","sancocho":"Latin America and the Caribbean","black-bean":"Latin America and the Caribbean","ajiaco":"Latin America and the Caribbean","vori-vori":"Latin America and the Caribbean","chupe":"Latin America and the Caribbean","callaloo":"Latin America and the Caribbean","egusi":"Sub-Saharan Africa","pepper-soup":"Sub-Saharan Africa","groundnut":"Sub-Saharan Africa","gumbo":"United States","clam-chowder":"United States","corn-chowder":"United States","broccoli-cheddar":"United States","cream-of-crab":"United States","beer-cheese":"United States","cioppino":"United States","she-crab":"United States","manhattan-chowder":"United States","navy-bean":"United States","chili":"United States","portuguese-bean":"United States","zuppa-toscana":"United States","italian-wedding":"United States","oxtail":"Many cuisines","chicken-noodle":"Many cuisines","split-pea":"Many cuisines","red-pepper":"Many cuisines","beef-barley":"Many cuisines","cream-of-mushroom":"Many cuisines","tomato":"Many cuisines","pumpkin":"Many cuisines","vegetable":"Many cuisines","sausage":"Many cuisines","lentil":"Many cuisines","cauliflower":"Many cuisines","potato":"Many cuisines"};
+const REGIONS=["East Asia", "Southeast Asia", "South Asia and the Himalayas", "Middle East and North Africa", "Eastern Europe and Central Asia", "Western and Southern Europe", "Latin America and the Caribbean", "Sub-Saharan Africa", "United States", "Many cuisines"];
+const RTABS=[['matrix','Matrix'],['love','Love & hate'],['patterns','Patterns'],['groups','Who likes what'],['you','You'],['data','Data']];
+const LIKE_LV=[[-3,'Dislike very much','--dl3'],[-2,'Dislike moderately','--dl2'],[-1,'Dislike slightly','--dl1'],[0,'Neither','--neu'],[1,'Like slightly','--lk1'],[2,'Like moderately','--lk2'],[3,'Like very much','--lk3']];
+const ATTR={noodle:'Noodle soups',creamy:'Cream-based',tomato:'Tomato-based',bean:'Beans or lentils',coconut:'Coconut milk',sour:'Sour on purpose',sea:'Seafood',beef:'Beef',chicken:'Chicken',pork:'Pork',cold:'Served cold',egg:'Egg in the bowl',corn:'Corn or hominy',green:'Green soups',dump:'Dumplings or meatballs',rice:'Rice in the bowl',ferm:'Fermented base',bread:'Bread in the soup'};
+const fmt1=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const RA={loveSort:'loved',loveAll:false,table:{},seg:'diet',segM:'like'};
+
+/* one tooltip for every chart: hover with a mouse, or keyboard focus */
+const tipEl=(()=>{const t=document.createElement('div');t.id='tip';t.setAttribute('role','tooltip');document.body.appendChild(t);return t})();
+function tipAt(text,x,y){tipEl.textContent=text;tipEl.style.display='block';const r=tipEl.getBoundingClientRect();tipEl.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+14))+'px';tipEl.style.top=Math.max(8,(y-r.height-12<8?y+18:y-r.height-12))+'px'}
+const tipHide=()=>{tipEl.style.display='none'};
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t||e.pointerType!=='mouse'){if(tipEl.style.display==='block'&&e.pointerType==='mouse')tipHide();return}tipAt(t.dataset.tip,e.clientX,e.clientY)});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tipHide();return}const r=t.getBoundingClientRect();tipAt(t.dataset.tip,r.left+r.width/2,r.top)});
+document.addEventListener('scroll',tipHide,{passive:true});
+
+function tableToggle(key,rowsFn){
+  const on=!!RA.table[key];
+  return{btn:`<button class="lnk tbtn" data-tbl="${key}">${on?'Hide table':'View as table'}</button>`,html:on?rowsFn():''};
+}
+function tblHtml(head,rows){return `<div class="scroll"><table class="dtab"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function bindTables(rerender){for(const b of document.querySelectorAll('[data-tbl]'))b.onclick=()=>{RA.table[b.dataset.tbl]=!RA.table[b.dataset.tbl];rerender()}}
+
+/* pooled liking from the filtered responses, rater-adjusted the same way as the matrix */
+function pooled(resp){
+  const rm={},all=[];
+  for(const r of resp){const ls=Object.entries(r.a||{}).filter(([id,x])=>r.scr?.[id]===1&&typeof x.l==='number').map(([,x])=>x.l);if(ls.length>=5)rm[r.u]=mean(ls);all.push(...ls)}
+  const gm=all.length?mean(all):0;
+  const byS={};
+  for(const r of resp)for(const[id,x]of Object.entries(r.a||{})){if(r.scr?.[id]!==1||typeof x.l!=='number')continue;(byS[id]||(byS[id]=[])).push(rm[r.u]!=null?x.l-rm[r.u]+gm:x.l)}
+  return{byS,gm};
+}
+
+/* ---- Love & hate: diverging stacked bars ---- */
+function drawLove(C,body){
+  let rows=C.soups.map(s=>{const L=C.st[s.id].raw.L,n=L.length;if(!n)return null;const p=LIKE_LV.map(([v])=>L.filter(x=>x===v).length/n);return{s,n,p,neg:p[0]+p[1]+p[2],pos:p[4]+p[5]+p[6],sd:sd(L)}}).filter(Boolean);
+  /* sorting leans on soups with more ratings, so a single +3 can't top the list */
+  const sh=r=>r.n/(r.n+3);
+  const sorts={loved:['Most loved',(a,b)=>(b.pos-b.neg)*sh(b)-(a.pos-a.neg)*sh(a)],hated:['Most disliked',(a,b)=>(b.neg-b.pos)*sh(b)-(a.neg-a.pos)*sh(a)],split:['Most divisive',(a,b)=>(b.n>=3)-(a.n>=3)||b.sd-a.sd],az:['A to Z',(a,b)=>a.s.n.localeCompare(b.s.n)]};
+  rows.sort(sorts[RA.loveSort][1]);
+  const shown=RA.loveAll?rows:rows.slice(0,15);
+  const D=Math.max(.5,...rows.map(r=>Math.max(r.neg+r.p[3]/2,r.pos+r.p[3]/2)));
+  const X=v=>50+v/D*50;
+  const seg=(r)=>{let x=X(-(r.neg+r.p[3]/2)),h='';LIKE_LV.forEach(([v,lab,col],i)=>{const w=r.p[i]/D*50;if(w<=0)return;h+=`<i style="left:${x}%;width:${w}%;background:var(${col})" data-tip="${esc(`${Math.round(r.p[i]*100)}% ${lab}\n${r.s.n} · ${r.n} rating${r.n===1?'':'s'}`)}"></i>`;x+=w});return h};
+  const T=tableToggle('love',()=>tblHtml(['Soup','Ratings',...LIKE_LV.map(l=>l[1])],rows.map(r=>[r.s.n,r.n,...r.p.map(v=>Math.round(v*100)+'%')])));
+  body.innerHTML=`<div class="vhead"><h3>How people feel about each soup</h3><p class="mute small">Each bar splits the liking ratings for one soup, from people who have eaten it. Dislike goes left of the center line, like goes right; "neither" straddles it. The number on the right is the share who like it minus the share who dislike it.</p></div>
+  <div class="chips" role="group" aria-label="Sort">${Object.entries(sorts).map(([k,[l]])=>`<button class="chip" data-ls="${k}" aria-pressed="${RA.loveSort===k}">${l}</button>`).join('')}</div>
+  <div class="dlegend" aria-hidden="true">${LIKE_LV.map(([v,l,c])=>`<span><i style="background:var(${c})"></i>${l}</span>`).join('')}</div>
+  ${rows.length?`<div class="divrows">${shown.map(r=>`<button class="drow" data-id="${esc(r.s.id)}" aria-label="${esc(`${r.s.n}: ${Math.round(r.pos*100)}% like, ${Math.round(r.neg*100)}% dislike, ${r.n} ratings`)}"><span class="dn">${esc(r.s.n)}${r.n<FEW?` <small class="few">${r.n}</small>`:''}</span><span class="dtrack"><b class="mid"></b>${seg(r)}</span><span class="dv">${esc((()=>{const v=Math.round((r.pos-r.neg)*100);return (v>0?'+':v<0?'−':'')+Math.abs(v)})())}</span></button>`).join('')}</div>
+  ${rows.length>15?`<div class="btns"><button class="btn ghost" id="lall">${RA.loveAll?'Show top 15':'Show all '+rows.length}</button></div>`:''}`:'<p class="mute">No liking ratings yet.</p>'}
+  <div class="vfoot">${T.btn}<span class="small mute">Red counts are under ${FEW} ratings. Tap a soup for its details.</span></div>${T.html}`;
+  for(const b of body.querySelectorAll('[data-ls]'))b.onclick=()=>{RA.loveSort=b.dataset.ls;drawLove(C,body)};
+  const la=$('#lall');if(la)la.onclick=()=>{RA.loveAll=!RA.loveAll;drawLove(C,body)};
+  for(const b of body.querySelectorAll('.drow'))b.onclick=()=>openDetail(b.dataset.id,C);
+  bindTables(()=>drawLove(C,body));
+}
+
+/* dot-plot rows with confidence lines and a dashed reference */
+function dotRows(items,{lo,hi,ref,refLab,fmt}){
+  const P=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)),rl=ref!=null?`<i class="rl" style="left:${P(ref)}%"></i>`:'';
+  return `<div class="dots">${ref!=null?`<div class="dotrow hdr" aria-hidden="true"><span></span><span class="dtrk"><em style="left:${P(ref)}%">${esc(refLab)}</em></span><span></span></div>`:''}${items.map(it=>`<div class="dotrow" tabindex="0" data-tip="${esc(it.tip)}"><span class="dn">${esc(it.label)}</span><span class="dtrk">${rl}${it.lo!=null?`<i class="ci" style="left:${P(it.lo)}%;width:${Math.max(0,P(it.hi)-P(it.lo))}%"></i>`:''}<i class="dot${it.dim?' dim':''}" style="left:${P(it.v)}%"></i></span><span class="dv">${esc(fmt(it.v))}</span></div>`).join('')}<div class="dotrow axis" aria-hidden="true"><span></span><span class="dtrk"><em style="left:0%">${esc(fmt(lo))}</em><em style="left:100%">${esc(fmt(hi))}</em></span><span></span></div></div>`;
+}
+
+/* ---- Patterns ---- */
+function drawPatterns(C,body){
+  const resp=responses(),{byS,gm}=pooled(resp),vis=new Set(C.soups.map(s=>s.id));
+  const agg=ids=>{const v=[];let k=0;for(const id of ids){if(!vis.has(id))continue;const a=byS[id];if(a&&a.length){v.push(...a);k++}}return v.length?{...mci(v),soups:k}:null};
+  const attrs=Object.entries(ATTR).map(([t,l])=>{const ids=Object.keys(SOUP_TAGS).filter(id=>SOUP_TAGS[id].split(' ').includes(t));const a=agg(ids);return a&&{label:l,v:a.v,lo:a.n>1?a.lo:null,hi:a.n>1?a.hi:null,n:a.n,soups:a.soups,dim:a.n<10,tip:`${fmt1(a.v)} average liking\n${l}: ${a.n} ratings across ${a.soups} soup${a.soups===1?'':'s'}`}}).filter(Boolean).sort((a,b)=>b.v-a.v);
+  const regs=REGIONS.map(r=>{const ids=Object.keys(SOUP_REGION).filter(id=>SOUP_REGION[id]===r&&vis.has(id));let eat=0,seen=0;for(const id of ids){const d=C.st[id]?.raw;if(d){eat+=d.eat;seen+=d.seen}}const a=agg(ids);return{r,ids,trial:seen?eat/seen:null,seen,like:a}}).filter(x=>x.seen);
+  const tiers=[[0,2,'Easy'],[2,3,'Moderate'],[3,4,'Involved'],[4,9,'A project']].map(([a,b,l])=>{const ids=Object.keys(EFF).filter(id=>{const e=effIndex(EFF[id]);return e>=a&&e<b});return{l,ids,like:agg(ids)}});
+  const all=[...attrs.flatMap(x=>[x.lo??x.v,x.hi??x.v]),gm];const lo=Math.floor(Math.min(...all,0)*2)/2,hi=Math.ceil(Math.max(...all,1)*2)/2;
+  const regLike=regs.filter(x=>x.like).flatMap(x=>[x.like.n>1?x.like.lo:x.like.v,x.like.n>1?x.like.hi:x.like.v]);const rlo=Math.floor(Math.min(...regLike,0)*2)/2,rhi=Math.ceil(Math.max(...regLike,1)*2)/2;
+  const T1=tableToggle('attr',()=>tblHtml(['Kind of soup','Average liking','95% interval','Ratings','Soups'],attrs.map(a=>[a.label,fmt1(a.v),a.lo!=null?`${fmt1(a.lo)} to ${fmt1(a.hi)}`:'n/a',a.n,a.soups])));
+  const T2=tableToggle('reg',()=>tblHtml(['Region','Have eaten','Average liking','Ratings'],regs.map(x=>[x.r,x.trial!=null?pct(x.trial):'n/a',x.like?fmt1(x.like.v):'n/a',x.like?x.like.n:0])));
+  const T3=tableToggle('eff',()=>tblHtml(['Effort','Soups','Average liking','Ratings'],tiers.map(t=>[t.l,t.ids.length,t.like?fmt1(t.like.v):'n/a',t.like?t.like.n:0])));
+  const tmax=Math.max(.01,...tiers.filter(t=>t.like).map(t=>Math.abs(t.like.v)));
+  body.innerHTML=`<section class="viz"><div class="vhead"><h3>What kinds of soup do people like?</h3><p class="mute small">Average liking, adjusted for rater tendencies, pooling every rating of soups that share a trait. A soup can count toward several traits. Lines show 95% intervals; faded dots rest on fewer than 10 ratings.</p></div>
+  ${attrs.length?dotRows(attrs,{lo,hi,ref:gm,refLab:`All soups ${fmt1(gm)}`,fmt:fmt1}):'<p class="mute">No ratings yet.</p>'}
+  <div class="vfoot">${T1.btn}</div>${T1.html}</section>
+  <section class="viz"><div class="vhead"><h3>By where the soup comes from</h3><p class="mute small">How many people have eaten soups from each region, and how much those who have eaten them like them. Shown side by side, each on its own scale.</p></div>
+  <div class="regs"><div class="rgh"><span></span><span>Have eaten</span><span>Liking</span></div>${regs.map(x=>{const lk=x.like,P=v=>(v-rlo)/(rhi-rlo)*100;return `<div class="rg" tabindex="0" data-tip="${esc(`${x.r}\n${x.trial!=null?pct(x.trial):'n/a'} have eaten (${x.seen} answers)\n${lk?fmt1(lk.v)+' average liking ('+lk.n+' ratings)':'no ratings yet'}`)}"><span class="dn">${esc(x.r)}</span><span class="rb" data-l="Have eaten"><span class="btrk"><i style="width:${(x.trial||0)*100}%"></i></span><em>${x.trial!=null?pct(x.trial):'–'}</em></span><span class="rb" data-l="Liking"><span class="dtrk">${lk&&lk.n>1?`<i class="ci" style="left:${P(lk.lo)}%;width:${P(lk.hi)-P(lk.lo)}%"></i>`:''}${lk?`<i class="dot${lk.n<10?' dim':''}" style="left:${P(lk.v)}%"></i>`:''}</span><em>${lk?fmt1(lk.v):'–'}</em></span></div>`}).join('')}</div>
+  <div class="vfoot">${T2.btn}</div>${T2.html}</section>
+  <section class="viz"><div class="vhead"><h3>Is it worth the effort?</h3><p class="mute small">Average liking for soups grouped by how much work a typical from-scratch recipe takes.</p></div>
+  <div class="cols4">${tiers.map(t=>{const v=t.like?t.like.v:0,h=Math.abs(v)/tmax*100;return `<div class="col4" tabindex="0" data-tip="${esc(`${t.like?fmt1(v):'n/a'} average liking\n${t.l}: ${t.ids.length} soups, ${t.like?t.like.n:0} ratings`)}"><span class="cv">${t.like?fmt1(v):'–'}</span><span class="cbar"><i class="${v<0?'neg':''}" style="height:${h}%"></i></span><span class="cl">${esc(t.l)}<small>${t.ids.length} soups</small></span></div>`}).join('')}</div>
+  <div class="vfoot">${T3.btn}</div>${T3.html}</section>`;
+  bindTables(()=>drawPatterns(C,body));
+}
+
+/* ---- Who likes what: dumbbells between two groups ---- */
+const SEGS={
+  diet:['Diet',['Eat meat',r=>eatsMeat(r)],['Vegetarian or vegan',r=>isVeg(r)]],
+  age:['Age',['Under 35',r=>r.prof&&r.prof.age<=1],['35 and older',r=>r.prof&&r.prof.age>=2&&r.prof.age<=5]],
+  freq:['How often they eat soup',['Weekly or more',r=>r.prof&&r.prof.freq<=1],['Less often',r=>r.prof&&r.prof.freq>=2&&r.prof.freq<=4]],
+  us:['Where they grew up',['In the US',r=>r.prof&&r.prof.reg<=3],['Elsewhere',r=>r.prof&&r.prof.reg>=4&&r.prof.reg<=13]]
+};
+function drawGroups(C,body){
+  const resp=responses(),[title,[an,af],[bn,bf]]=SEGS[RA.seg],A=resp.filter(af),B=resp.filter(bf),liking=RA.segM==='like';
+  const stat=(rs,id)=>{if(liking){const v=rs.filter(r=>r.scr?.[id]===1&&typeof r.a?.[id]?.l==='number').map(r=>r.a[id].l);return v.length?{v:mean(v),n:v.length}:null}
+    const seen=rs.filter(r=>r.scr?.[id]);return seen.length?{v:seen.filter(r=>r.scr[id]===1).length/seen.length,n:seen.length}:null};
+  const minN=liking?3:5;
+  const rows=C.soups.map(s=>{const a=stat(A,s.id),b=stat(B,s.id);if(!a||!b||a.n<minN||b.n<minN)return null;const d=a.v-b.v,k=Math.min(a.n,b.n);return{s,a,b,d,w:Math.abs(d)*k/(k+3)}}).filter(Boolean).sort((x,y)=>y.w-x.w).slice(0,12);
+  const lo=liking?-3:0,hi=liking?3:1,P=v=>(v-lo)/(hi-lo)*100,f=liking?fmt1:pct;
+  const T=tableToggle('seg',()=>tblHtml(['Soup',an,bn,'Difference',`${an} n`,`${bn} n`],rows.map(r=>[r.s.n,f(r.a.v),f(r.b.v),liking?fmt1(r.d):(r.d>0?'+':'')+Math.round(r.d*100)+' pts',r.a.n,r.b.n])));
+  body.innerHTML=`<div class="vhead"><h3>Where groups disagree</h3><p class="mute small">The soups where two groups differ most${liking?' in how much they like them (people who have eaten them, −3 to +3)':' in how many have eaten them'}. Each soup needs at least ${minN} people in each group; soups with more people in both groups rank higher.</p></div>
+  <div class="ctrls"><label>Compare by<select id="segsel">${Object.entries(SEGS).map(([k,[t]])=>`<option value="${k}"${RA.seg===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  <div class="chips" role="group" aria-label="Measure" style="padding:0"><button class="chip" data-sm="like" aria-pressed="${liking}">Liking</button><button class="chip" data-sm="trial" aria-pressed="${!liking}">Have eaten</button></div></div>
+  <div class="dlegend"><span><i class="kd" style="background:var(--g1)"></i>${esc(an)} (${A.length} ${A.length===1?'person':'people'})</span><span><i class="kd" style="background:var(--g2)"></i>${esc(bn)} (${B.length})</span></div>
+  ${rows.length?`<div class="dumbs">${rows.map(r=>{const x1=P(r.a.v),x2=P(r.b.v);return `<button class="dumb" data-id="${esc(r.s.id)}" data-tip="${esc(`${r.s.n}\n${an}: ${f(r.a.v)} (${r.a.n})\n${bn}: ${f(r.b.v)} (${r.b.n})`)}"><span class="dn">${esc(r.s.n)}</span><span class="dtrk"><i class="link" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x1-x2)}%"></i><i class="dot g1" style="left:${x1}%"></i><i class="dot g2" style="left:${x2}%"></i></span><span class="dv">${esc(liking?fmt1(r.d):(r.d>0?'+':r.d<0?'−':'')+Math.abs(Math.round(r.d*100))+' pts')}</span></button>`}).join('')}<div class="dumb axis" aria-hidden="true"><span></span><span class="dtrk">${liking?'<em style="left:0%">−3</em><em style="left:50%">0</em><em style="left:100%">+3</em>':'<em style="left:0%">0%</em><em style="left:50%">50%</em><em style="left:100%">100%</em>'}</span><span></span></div></div><p class="small mute">Right-hand number: ${esc(an)} minus ${esc(bn)}.</p>`
+  :`<p class="mute">Not enough people in both groups yet. This view needs at least ${minN} people from each group who ${liking?'have rated':'were asked about'} the same soups.</p>`}
+  <div class="vfoot">${T.btn}<span class="small mute">Small groups swing a lot; treat gaps of less than a point as noise.</span></div>${T.html}`;
+  $('#segsel').onchange=e=>{RA.seg=e.target.value;drawGroups(C,body)};
+  for(const b of body.querySelectorAll('[data-sm]'))b.onclick=()=>{RA.segM=b.dataset.sm;drawGroups(C,body)};
+  for(const b of body.querySelectorAll('.dumb'))b.onclick=()=>openDetail(b.dataset.id,C);
+  bindTables(()=>drawGroups(C,body));
+}
+
+/* ---- You ---- */
+function drawYou(C,body){
+  const me=S.me;
+  if(!me||!Object.keys(me.scr||{}).length){body.innerHTML=`<div class="card narrow"><h3>Take the survey to see how you compare</h3><p>This tab compares your answers with everyone else's: how many soups you've eaten, where your taste departs from the crowd, and soups people with similar taste love.</p><div class="btns"><a class="btn" href="#survey">Start the survey</a></div></div>`;return}
+  const vis=new Set(C.soups.map(s=>s.id)),others=responses().filter(r=>r.u!==(S.uid||'me'));
+  const cnt=r=>Object.entries(r.scr||{}).filter(([id,v])=>v===1&&vis.has(id)).length;
+  const mine=cnt(me),oc=others.map(cnt),below=oc.filter(x=>x<mine).length,share=oc.length?below/oc.length:null;
+  const bins=[];for(let b=0;b<=Math.ceil(vis.size/10)*10;b+=10)bins.push({a:b,b:b+9,n:0});for(const x of oc){const k=Math.min(bins.length-1,Math.floor(x/10));bins[k].n++}
+  while(bins.length>1&&!bins[bins.length-1].n&&bins[bins.length-1].a>mine)bins.pop();
+  const bmax=Math.max(1,...bins.map(b=>b.n)),myBin=Math.floor(mine/10);
+  /* hot takes */
+  const crowd={};for(const r of others)for(const[id,x]of Object.entries(r.a||{}))if(r.scr?.[id]===1&&typeof x.l==='number')(crowd[id]||(crowd[id]=[])).push(x.l);
+  const takes=Object.entries(me.a||{}).filter(([id,x])=>me.scr?.[id]===1&&typeof x.l==='number'&&vis.has(id)&&(crowd[id]||[]).length>=3).map(([id,x])=>({s:soupById(id),you:x.l,cr:mean(crowd[id]),n:crowd[id].length})).filter(t=>t.s).map(t=>({...t,d:t.you-t.cr}));
+  const more=takes.filter(t=>t.d>.5).sort((a,b)=>b.d-a.d).slice(0,4),less=takes.filter(t=>t.d<-.5).sort((a,b)=>a.d-b.d).slice(0,4);
+  let r=null;if(takes.length>=5){const a=takes.map(t=>t.you),b=takes.map(t=>t.cr),ma=mean(a),mb=mean(b);let nn=0,da=0,db=0;a.forEach((v,i)=>{nn+=(v-ma)*(b[i]-mb);da+=(v-ma)**2;db+=(b[i]-mb)**2});r=da&&db?nn/Math.sqrt(da*db):null}
+  const taste=r==null?'':r>.6?'Your taste is close to the crowd’s.':r>.3?'You mostly agree with the crowd, with some opinions of your own.':r>0?'Your taste runs fairly independent of the crowd.':'You tend to like what the crowd doesn’t.';
+  /* soups people like you love: user-based nearest neighbors */
+  const myL={};for(const[id,x]of Object.entries(me.a||{}))if(me.scr?.[id]===1&&typeof x.l==='number')myL[id]=x.l;
+  const nb=[];for(const o of others){const co=Object.keys(myL).filter(id=>o.scr?.[id]===1&&typeof o.a?.[id]?.l==='number');if(co.length<3)continue;const md=mean(co.map(id=>Math.abs(myL[id]-o.a[id].l)));nb.push({o,sim:1/(1+md),co:co.length})}
+  nb.sort((a,b)=>b.sim-a.sim);const near=nb.slice(0,20);
+  const recs={};for(const{o,sim}of near)for(const[id,x]of Object.entries(o.a||{})){if(!vis.has(id)||me.scr?.[id]===1||o.scr?.[id]!==1||typeof x.l!=='number')continue;const e=recs[id]||(recs[id]={w:0,s:0,n:0});e.w+=sim;e.s+=sim*x.l;e.n++}
+  const recList=Object.entries(recs).filter(([,e])=>e.n>=2).map(([id,e])=>({s:soupById(id),v:e.s/e.w,n:e.n})).filter(x=>x.s&&x.v>=1).sort((a,b)=>b.v-a.v||b.n-a.n).slice(0,5);
+  const dumb=(t)=>{const P=v=>(v+3)/6*100,x1=P(t.you),x2=P(t.cr);return `<button class="dumb" data-id="${esc(t.s.id)}" data-tip="${esc(`${t.s.n}\nYou: ${fmt1(t.you)}\nEveryone else: ${fmt1(t.cr)} (${t.n} ratings)`)}"><span class="dn">${esc(t.s.n)}</span><span class="dtrk"><i class="link" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x1-x2)}%"></i><i class="dot g2" style="left:${x2}%"></i><i class="dot g1" style="left:${x1}%"></i></span><span class="dv">${fmt1(t.d)}</span></button>`};
+  body.innerHTML=`<section class="viz"><div class="vhead"><h3>How far your soup passport goes</h3>
+  <p class="youstat"><b>${mine}</b> of ${vis.size} soups eaten${share!=null&&oc.length>=3?`, more than ${Math.round(share*100)}% of people`:''}</p><p class="mute small">How many soups each person has eaten, in groups of 10. Your group is highlighted.</p></div>
+  ${oc.length?`<div class="hist" role="img" aria-label="Histogram of soups eaten per person">${bins.map((b,i)=>`<div class="hb2${i===myBin?' me':''}" tabindex="0" data-tip="${esc(`${b.n} ${b.n===1?'person has':'people have'} eaten ${b.a}–${b.b} soups${i===myBin?'\nYou are here':''}`)}"><span class="hv">${i===myBin?`You · ${b.n}`:b.n||''}</span><span class="hbar"><i style="height:${b.n/bmax*100}%"></i></span><span class="hl">${b.a}–${b.b}</span></div>`).join('')}</div>`:'<p class="mute">You’re the first one here. Check back once others have answered.</p>'}</section>
+  <section class="viz"><div class="vhead"><h3>Your hot takes</h3><p class="mute small">${taste||'Rate a few more soups that others have rated to see how your taste compares.'} Soups where your rating is furthest from the average of everyone else who has eaten them.</p></div>
+  ${more.length||less.length?`<div class="dlegend"><span><i class="kd" style="background:var(--g1)"></i>You</span><span><i class="kd" style="background:var(--g2)"></i>Everyone else</span></div>
+  ${more.length?`<h4 class="sub">You like more than most</h4><div class="dumbs">${more.map(dumb).join('')}</div>`:''}${less.length?`<h4 class="sub">You like less than most</h4><div class="dumbs">${less.map(dumb).join('')}<div class="dumb axis" aria-hidden="true"><span></span><span class="dtrk"><em style="left:0%">−3</em><em style="left:50%">0</em><em style="left:100%">+3</em></span><span></span></div></div>`:''}<p class="small mute">Scale runs from −3 (dislike very much) to +3 (like very much).</p>`:'<p class="mute">No strong disagreements yet, or not enough overlap with other people’s ratings.</p>'}</section>
+  <section class="viz"><div class="vhead"><h3>Soups people like you love</h3><p class="mute small">From the ${near.length} people whose ratings are closest to yours on soups you’ve both eaten, these are their favorites among soups you haven’t eaten.</p></div>
+  ${recList.length?`<div class="rgrid">${recList.map(x=>`<div class="rc"><span class="thumb">${bowl(x.s)}</span><div><b>${esc(x.s.n)}</b><br><span class="org">${esc(x.s.o||'')}</span></div><p class="desc" style="grid-column:2">${esc(x.s.d)}</p><p class="meta">Similar people rate it ${fmt1(x.v)} on average (${x.n} of them).</p><div class="rlinks">${recipeLinks(x.s)}</div></div>`).join('')}</div>`:'<p class="mute">Not enough overlap with other people’s ratings yet. As more people answer, suggestions will appear here.</p>'}</section>`;
+  for(const b of body.querySelectorAll('.dumb'))b.onclick=()=>openDetail(b.dataset.id,C);
 }
 
 /* ---------- potluck view ---------- */
